@@ -1,0 +1,43 @@
+{
+  "name": "video-narasi-desktop",
+  "version": "0.2.3",
+  "private": true,
+  "description": "VIDEO NARASI DESKTOP - aplikasi desktop Windows untuk produksi video narasi",
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "id.animacuan.videonarasi.desktop",
+    "productName": "VIDEO NARASI DESKTOP",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "app/**/*",
+      "extension/**/*",
+      "local-engine/**/*",
+      "package.json"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "extension/icons/animacuan.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "artifactName": "VIDEO-NARASI-DESKTOP-Setup-${version}.${ext}"
+  }
+}

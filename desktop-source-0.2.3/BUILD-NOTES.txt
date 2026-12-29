@@ -1,0 +1,21 @@
+ANIMACUAN Desktop 0.2.3 — paket sumber untuk build Windows, BUKAN installer.
+
+Build pada Windows x64:
+  1. Ekstrak folder ke drive E: (atau drive dengan ruang kosong minimal 3 GB).
+  2. Buka PowerShell pada folder hasil ekstrak.
+  3. Jalankan:
+       Set-ExecutionPolicy -Scope Process Bypass -Force
+       .\BUILD-ANIMACUAN.ps1
+
+Skrip memeriksa file inti, modul Local Engine, dan sintaks JavaScript sebelum memasang Electron serta membuat installer NSIS. Cache npm/Electron disimpan di folder .build-cache pada drive proyek.
+
+Terintegrasi pada paket sumber: shell Electron, UI Video Narasi, Local Engine 0.18.10, Gemini, TTS satu suara, Soundza, penyimpanan proyek/seri, penyimpanan kunci Windows DPAPI, dan modul render Mediabunny.
+
+Belum dimigrasikan atau belum diverifikasi: fallback ChatGPT Web, otomatisasi gambar storyboard Gemini Canvas, UI 13 tahap terpisah, Preview 10%, serta ekspor MP4 di runtime Windows. Jangan menganggap fitur-fitur tersebut sudah berfungsi. Installer hasil build juga harus diuji pada Windows sebelum dinyatakan siap.
+
+BUILD OTOMATIS WINDOWS VIA GITHUB ACTIONS
+- Workflow tersedia di .github/workflows/build-windows-installer.yml.
+- Setelah seluruh source 0.2.3 masuk ke repository GitHub, buka tab Actions.
+- Pilih "Build ANIMACUAN Windows Installer", lalu klik Run workflow.
+- Jika build berhasil, unduh artifact "ANIMACUAN-Windows-Installer".
+- Workflow ini membangun installer pada runner Windows; file EXE belum ada di paket sumber ini.

@@ -1,0 +1,26 @@
+ANIMACUAN DESKTOP 0.2.3 — SOURCE BUILD
+
+This archive is source code, not an EXE installer.
+
+VERSION CORRECTION
+The uploaded archive was named 0.2.3 but its internal package/docs were 0.2.2.
+This corrected archive aligns package.json and build notes to 0.2.3.
+
+BUILD LOCALLY ON WINDOWS
+1. Extract this folder to E:\ANIMACUAN-DESKTOP-SOURCE-0.2.3.
+2. Open PowerShell in that extracted folder.
+3. Run:
+   Set-ExecutionPolicy -Scope Process Bypass -Force
+   .\BUILD-ANIMACUAN.ps1
+4. Installer output: release\ANIMACUAN-Setup-0.2.3.exe
+
+GITHUB ACTIONS LAYOUT
+To build through the existing ANIMACUAN repository without overwriting its current extension/local-engine files:
+- Put this whole folder at repository root as: desktop-source-0.2.3
+- Copy GITHUB-WORKFLOW-ROOT.yml to repository root .github\workflows\build-windows-installer.yml
+- Commit and push. Then open GitHub Actions and run "Build ANIMACUAN Windows Installer".
+- Artifact name: ANIMACUAN-Windows-Installer-0.2.3
+
+IMPORTANT SCOPE
+This creates an Electron installer from the source package. The build passing does not prove all app features work.
+The package notes document known unfinished/unverified areas: ChatGPT Web fallback, Gemini Canvas storyboard image generation, distinct 13-step UI, Preview 10%, and MP4 export on Windows. Test the installed app before relying on these.
