@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "VIDEO NARASI DESKTOP — Chrome Canvas Bridge",
+  "version": "0.1.0",
+  "description": "Penghubung mandiri VIDEO NARASI DESKTOP ke sesi Gemini Canvas di Google Chrome.",
+  "permissions": ["tabs", "scripting"],
+  "host_permissions": [
+    "http://127.0.0.1:8876/*",
+    "http://127.0.0.1:8875/*",
+    "https://gemini.google.com/*",
+    "https://share.gemini.google/*",
+    "https://*.scf.usercontent.goog/*"
+  ],
+  "background": { "service_worker": "service-worker.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1:8876/chrome-canvas-bridge.html"],
+      "js": ["bridge-content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://share.gemini.google/*",
+        "https://*.scf.usercontent.goog/*"
+      ],
+      "js": ["gemini-content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

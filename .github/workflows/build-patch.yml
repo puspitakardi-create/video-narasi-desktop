@@ -1,0 +1,53 @@
+name: Build VIDEO NARASI DESKTOP Patch 0.2.17 ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PATCH-INSTALL.ps1'
+      - '.github/workflows/build-patch.yml'
+      - 'desktop-source-0.2.3/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build-patch:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Prepare patch package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = 'desktop-source-0.2.3'
+          $stage = 'patch-stage'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          foreach ($name in @('app', 'extension', 'local-engine')) {
+            if (-not (Test-Path "$root/$name")) { throw "Missing patch folder: $name" }
+            Write-Host "Copying $name..."
+            New-Item -ItemType Directory -Path "$stage/$name" -Force | Out-Null
+            Get-ChildItem "$root/$name" -Force | Where-Object { $_.Name -notin @('node_modules','release','.git','logs','cache','temp','chrome-bridge-extension') -and $_.Extension -notin @('.log','.tmp','.bak') } | ForEach-Object { Copy-Item $_.FullName "$stage/$name" -Recurse -Force }
+            Write-Host "Finished $name."
+          }
+          Copy-Item "$root/package.json" "$stage/package.json"
+          Copy-Item 'PATCH-INSTALL.ps1' "$stage/PATCH-INSTALL.ps1"
+          @('VIDEO NARASI DESKTOP PATCH 0.2.17','Target installed version: 0.2.17','Updates application files under resources/app.','Does not replace userData, projects, settings, API keys, or voice profiles.','Run PATCH-INSTALL.ps1 and select the folder containing VIDEO NARASI DESKTOP.exe. Chrome Canvas uses direct DevTools; no Chrome extension installation required.') | Set-Content "$stage/PATCH-INFO.txt" -Encoding UTF8
+          $pkg = Get-Content "$stage/package.json" -Raw | ConvertFrom-Json
+          if ($pkg.version -ne '0.2.17') { throw 'Patch source version mismatch.' }
+          Write-Host 'Patch folder prepared for GitHub artifact packaging.'
+      - name: Create patch ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path 'downloads' -Force | Out-Null
+          Compress-Archive -Path 'patch-stage/*' -DestinationPath 'downloads/VIDEO-NARASI-DESKTOP-Patch-0.2.17.zip' -CompressionLevel Optimal
+
+      - name: Publish patch ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIDEO-NARASI-DESKTOP-Patch-0.2.17
+          path: downloads/VIDEO-NARASI-DESKTOP-Patch-0.2.17.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,779 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101B30">
+  <title>VIDEO NARASI DESKTOP</title>
+  <link rel="stylesheet" href="sidepanel.css">
+
+<style id="geminiAccountManagerStyles">
+.gemini-account-manager{margin-top:18px;padding:14px;border:1px solid #cbd7e5;border-radius:12px;background:#f3f7fc;color:#24344b}
+.gemini-account-manager h4{margin:0 0 8px;color:#172b49}
+.gemini-account-manager label{display:block;margin:12px 0 5px;font-size:12px;font-weight:800}
+.gemini-account-manager input,.gemini-account-manager select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd7e5;border-radius:8px;background:#fff;color:#24344b}
+.gemini-account-manager button{margin-top:8px}
+</style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand"><h1>VIDEO NARASI DESKTOP</h1></div>
+    <span id="engineStatus" class="status">
+      <i></i> Memeriksa mesin...
+    </span>
+  </header>
+
+  <main id="workspaceMain">
+    <!-- PEMILIH MESIN AI -->
+    <section id="aiProviderSection" class="step ai-provider-section">
+      <div class="step-title">
+        <span class="step-icon">âœ¦</span>
+        <div>
+          <h2>01. Pilih AI</h2>
+          <p>Pilih AI yang akan membantu mengembangkan ceritamu.</p>
+        </div>
+      </div>
+
+      <div class="ai-provider-switch" role="group" aria-label="Pilih mesin AI">
+        <button id="selectChatGPT" class="ai-provider-button chatgpt-provider" type="button" aria-pressed="false">
+          <span class="ai-provider-name">CHATGPT</span>
+        </button>
+        <button id="selectGemini" class="ai-provider-button gemini-provider active" type="button" aria-pressed="true">
+          <span class="ai-provider-name">GEMINI</span>
+        </button>
+      </div>
+
+      <div id="aiProviderStatus" class="ai-provider-status" aria-live="polite">
+        <span class="ai-status-dot"></span>
+        <span>Gemini aktif sebagai mesin AI utama.</span>
+      </div>
+
+      <!-- PENGATURAN CHATGPT -->
+      <section id="chatgptSettingsPanel" class="provider-settings-panel" hidden>
+        <div class="provider-settings-heading">
+          <h3>CHATGPT</h3>
+        </div>
+
+        <label for="chatgptApiKey">OPENAI API KEY</label>
+        <input id="chatgptApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Masukkan OpenAI API Key">
+
+        <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">
+          Dapatkan OpenAI API Key â†—
+        </a>
+
+        <div class="api-actions">
+          <button id="saveChatGPTApiKey" class="primary" type="button">Simpan API</button>
+          <button id="testChatGPTApiKey" class="secondary" type="button">Uji API</button>
+          <button id="changeChatGPTApiKey" class="secondary" type="button" hidden>Ganti</button>
+          <button id="connectChatGPTButton" class="secondary" type="button">Sambung ChatGPT</button>
+        </div>
+
+        <p id="chatgptApiKeyStatus" class="hint" aria-live="polite">OpenAI API Key belum diperiksa.</p>
+        <p id="chatgptWebStatus" class="hint" aria-live="polite">ChatGPT Web belum dihubungkan.</p>
+      </section>
+
+      <!-- PENGATURAN GEMINI -->
+      <section id="geminiSettingsPanel" class="provider-settings-panel" hidden>
+        <div class="provider-settings-heading">
+          <h3>PENGATURAN GOOGLE GEMINI</h3>
+          <p>API Key disimpan secara terenkripsi di komputer ini.</p>
+        </div>
+
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">
+          Buka Google AI Studio untuk membuat API Key â†—
+        </a>
+        <p id="apiKeyStatus" class="hint" aria-live="polite">Status akun Gemini belum diperiksa.</p>
+
+        <div id="geminiAccountManager" class="gemini-account-manager">
+          <h4>KELOLA AKUN GEMINI</h4>
+          <p class="hint">Simpan beberapa API Key dari akun/proyek Google AI Studio yang kamu miliki. Key dienkripsi dengan Windows DPAPI.</p>
+          <label for="geminiAccountName">NAMA AKUN</label>
+          <input id="geminiAccountName" type="text" maxlength="80" placeholder="Contoh: Gemini Utama">
+          <label for="geminiAccountKey">API KEY AKUN</label>
+          <input id="geminiAccountKey" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel API Key baru">
+          <div class="api-actions">
+            <button id="addGeminiAccount" class="primary" type="button">UJI & SIMPAN AKUN</button>
+          </div>
+          <p id="geminiAccountsStatus" class="hint" aria-live="polite">Memuat daftar akun...</p>
+          <label for="geminiTextAccountSelect">AKUN AKTIF â€” GEMINI TEXT</label>
+          <select id="geminiTextAccountSelect"></select>
+          <button id="switchGeminiTextAccount" class="secondary" type="button">GANTI AKUN GEMINI TEXT</button>
+          <p id="geminiTextSwitchStatus" class="hint" aria-live="polite"></p>
+          <label for="geminiTtsAccountSelect">AKUN AKTIF â€” GEMINI TTS</label>
+          <select id="geminiTtsAccountSelect"></select>
+          <button id="switchGeminiTtsAccount" class="secondary" type="button">GANTI AKUN GEMINI TTS</button>
+          <p id="geminiTtsSwitchStatus" class="hint" aria-live="polite"></p>
+          <button id="deleteGeminiAccount" class="text-button" type="button">HAPUS AKUN TERPILIH</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- 01. PENGEMBANGAN IDE -->
+    <section id="ideaSection" class="step">
+      <div class="step-title">
+        <span class="step-icon">02</span>
+        <div>
+          <h2>Kembangkan Cerita</h2>
+        </div>
+        </div>
+      </div>
+
+      <label for="storyTitle">JUDUL CERITA</label>
+      <input id="storyTitle" type="text" maxlength="180" autocomplete="off" placeholder="Tulis judul utama cerita / project...">
+
+      <label for="storyDirection">IDE &amp; ARAHAN CERITA</label>
+      <textarea id="storyDirection" class="story-direction-editor" rows="7" placeholder="Tuliskan ide, alur yang diinginkan, karakter, latar, konflik, suasana, pesan cerita, atau arahan khusus lainnya..."></textarea>
+
+      <label for="genreSelect">GENRE CERITA</label>
+      <select id="genreSelect">
+        <option value="">Pilih genre cerita</option>
+        <option value="Drama keluarga">Drama keluarga</option>
+        <option value="Horor">Horor</option>
+        <option value="Misteri / Thriller">Misteri / Thriller</option>
+        <option value="Kisah nyata">Kisah nyata</option>
+        <option value="Sejarah">Sejarah</option>
+        <option value="Romansa">Romansa</option>
+        <option value="Komedi">Komedi</option>
+        <option value="Inspiratif">Inspiratif</option>
+        <option value="Petualangan">Petualangan</option>
+        <option value="Fantasi">Fantasi</option>
+        <option value="Tips dan Trik">Tips dan Trik</option>
+      </select>
+
+
+      <button id="ideaButton" class="primary idea-button" type="button">
+        KEMBANGKAN CERITA
+      </button>
+      <p id="ideaStatus" class="hint" aria-live="polite"></p>
+    </section>
+
+    <section id="ideaResultsSection" class="results-section" hidden>
+      <label>PILIH CERITA HASIL PENGEMBANGAN</label>
+      <div id="ideaResults" class="idea-results"></div>
+    </section>
+
+    <!-- 03. FORMAT CERITA -->
+    <section id="storyFormatSection" class="step">
+      <div class="step-title">
+        <span class="step-icon">03</span>
+        <div>
+          <h2>Format Cerita</h2>
+        </div>
+      </div>
+
+      <div id="selectedIdeaInfo" class="selected-idea" hidden>
+        <span class="selected-label">IDE TERPILIH</span>
+        <strong id="selectedIdeaTitle"></strong>
+        <p id="selectedIdeaSummary"></p>
+      </div>
+
+      <label for="storyFormat">JUMLAH EPISODE / FORMAT SERIAL</label>
+      <select id="storyFormat">
+        <option value="single">Satu video selesai</option>
+        <option value="serial">Cerita bersambung (serial)</option>
+      </select>
+
+
+      <div id="serialSettings" hidden>
+        <label for="episodeCount">JUMLAH EPISODE</label>
+        <select id="episodeCount">
+          <option value="2">2 episode</option>
+          <option value="3" selected>3 episode</option>
+          <option value="4">4 episode</option>
+          <option value="5">5 episode</option>
+          <option value="6">6 episode</option>
+          <option value="8">8 episode</option>
+          <option value="10">10 episode</option>
+          <option value="12">12 episode</option>
+          <option value="15">15 episode</option>
+          <option value="20">20 episode</option>
+        </select>
+
+        <div id="episodeDurationList">
+          <label>DURASI SETIAP EPISODE</label>
+          <div id="episodeDurationInputs"></div>
+        </div>
+      </div>
+
+      <div id="singleDurationSettings">
+      <label for="duration" id="singleDurationLabel">TARGET DURASI VIDEO</label>
+      <select id="duration">
+        <option value="60">1 menit</option>
+        <option value="90" selected>1,5 menit</option>
+        <option value="120">2 menit</option>
+        <option value="180">3 menit</option>
+        <option value="300">5 menit</option>
+        <option value="480">8 menit</option>
+        <option value="600">10 menit</option>
+        <option value="900">15 menit</option>
+        <option value="1200">20 menit</option>
+        <option value="1800">30 menit</option>
+      </select>
+      </div>
+
+      <div class="row format-row">
+        <label class="check">
+          <input type="radio" name="format" value="9:16" checked>
+          Reels 9:16
+        </label>
+        <label class="check">
+          <input type="radio" name="format" value="16:9">
+          YouTube 16:9
+        </label>
+      </div>
+
+
+      <p id="storyFormatStatus" class="hint" aria-live="polite"></p>
+    </section>
+
+    <!-- 04. PENYUSUNAN NASKAH -->
+    <section id="scriptSection" class="step">
+      <div class="step-title">
+        <span class="step-icon">04</span>
+        <div>
+          <h2>Naskah Cerita</h2>
+        </div>
+      </div>
+
+      <label for="storytellingStyle">GAYA STORYTELLING</label>
+      <select id="storytellingStyle">
+        <option value="auto" selected>âœ¨ Otomatis â€” AI memilih gaya terbaik</option>
+        <option value="emotional">â¤ï¸ Emosional â€” menyentuh dan membangun empati</option>
+        <option value="dramatic">ðŸŽ­ Dramatis â€” konflik dan ketegangan kuat</option>
+        <option value="natural">ðŸŒ¿ Natural â€” percakapan dan kehidupan nyata</option>
+        <option value="mystery">ðŸ” Misterius â€” penasaran dan penuh kejutan</option>
+        <option value="comedy">ðŸ˜„ Komedi â€” humor dan situasi menghibur</option>
+        <option value="inspirational">â­ Inspiratif â€” perjuangan dan perubahan hidup</option>
+      </select>
+
+      <p class="hint">
+        AI menjalankan empat tanggung jawab profesional: Story Architect, Story Writer, Story Reviewer, dan Script Editor. Proses penyusunan dioptimalkan menjadi dua pemanggilan AI.
+      </p>
+
+      <div class="script-source">
+        <h3>PILIH SUMBER NASKAH</h3>
+        <p class="hint">
+          Buat naskah baru dengan AI atau gunakan naskah yang sudah kamu miliki.
+        </p>
+      </div>
+
+      <div class="script-mode-picker" role="group" aria-label="Mode naskah">
+        <h3>MODE</h3>
+        <div class="script-mode-buttons">
+          <label class="script-mode-option active"><input type="radio" name="scriptMode" value="narrative" checked><span>NARATOR</span></label>
+          <label class="script-mode-option disabled"><input type="radio" name="scriptMode" value="dialog" disabled><span>DIALOG (DITUNDA)</span></label>
+        </div>
+        <p class="hint" id="scriptModeHint">Narasi menghasilkan teks siap dibacakan tanpa timestamp, nomor/judul scene, arahan visual, atau catatan produksi.</p>
+      </div>
+
+      <button id="scriptButton" class="primary idea-button" type="button">âœï¸ SUSUN NASKAH</button>
+
+      <div id="singleScriptEditor">
+        <label for="script">HASIL NASKAH</label>
+        <textarea id="script" rows="12" placeholder="Naskah cerita akan ditampilkan di sini. Kamu juga bisa menempelkan naskah milikmu sendiri."></textarea>
+        <p class="hint">
+          Naskah asli, hasil perbaikan, dan naskah aktif akan dikelola secara terpisah.
+        </p>
+        <div class="script-action-row">
+          <button id="useOriginalScriptButton" class="secondary" type="button">âœ“ PAKAI NASKAH SENDIRI</button>
+          <button id="improveScriptButton" class="secondary" type="button">â¤ï¸ PERBAIKI STORYTELLING</button>
+          <button id="copyScriptInline" class="secondary" type="button">SALIN NASKAH</button>
+        </div>
+      </div>
+
+      <section id="serialEpisodesEditor" class="serial-episodes-editor" hidden>
+        <div class="serial-editor-heading">
+          <div>
+            <h3>HASIL NASKAH SERIAL</h3>
+            <p class="hint">
+              Setiap episode memiliki judul, durasi, dan naskah yang dapat diedit secara mandiri.
+            </p>
+          </div>
+        </div>
+
+        <div id="serialEpisodesList" class="serial-episodes-list">
+          <!-- Kartu episode dibuat oleh sidepanel.js -->
+        </div>
+<p class="hint">
+          Perubahan pada satu episode tidak akan menghapus atau menimpa naskah episode lainnya.
+        </p>
+      </section>
+<p id="scriptStatus" class="hint" aria-live="polite"></p>
+    </section>
+
+    <!-- 05. VOICE OVER -->
+    <section id="voiceOverSection" class="step">
+      <div class="step-title">
+        <span class="step-icon">05</span>
+        <div>
+          <h2>Voice Over Studio</h2>
+        </div>
+      </div>
+
+      <p class="hint">
+        ANIMACUAN menggunakan Gemini Text-to-Speech untuk menghasilkan audio narasi. Kamu dapat memilih suara, mengatur gaya pembawaan, mendengarkan hasilnya, dan mengunduh audio.
+      </p>
+
+      <div class="script-source">
+        <h3>01. SUMBER NASKAH VOICE OVER</h3>
+        <p class="hint">
+          Tentukan naskah yang akan diolah menjadi audio.
+        </p>
+      </div>
+
+      <label for="voiceOverSource">SUMBER NASKAH</label>
+      <select id="voiceOverSource">
+        <option value="auto">Otomatis â€” mengikuti format cerita</option>
+        <option value="single">Naskah tunggal</option>
+        <option value="serial-all">Seluruh episode serial</option>
+      </select>
+
+      <p class="hint">
+        Pada format serial, seluruh episode dapat diproses sebagai rangkaian cerita dengan arahan suara yang konsisten.
+      </p>
+
+      <div class="script-source">
+        <h3>02. ANALISIS STYLE VO</h3>
+        <p class="hint">
+          AI menganalisis suasana cerita dan merekomendasikan karakter suara, aksen, emosi, serta cara pembawaan narasi.
+        </p>
+      </div>
+
+      <button id="analyzeVoiceStyleButton" class="primary" type="button">
+        ðŸŽ™ï¸ ANALISIS DAN REKOMENDASIKAN STYLE VO
+      </button>
+
+      <p id="voiceOverStatus" class="hint" aria-live="polite"></p>
+
+      <label for="voiceStyleResult">HASIL REKOMENDASI STYLE VO</label>
+      <textarea
+        id="voiceStyleResult"
+        rows="10"
+        maxlength="30000"
+        placeholder="Hasil analisis AI akan ditampilkan di sini.
+
+Rekomendasi mencakup:
+- Jenis dan karakter suara
+- Perkiraan usia suara
+- Gender suara
+- Aksen atau dialek
+- Emosi dan intonasi
+- Kecepatan bicara
+- Pengaturan jeda
+- Arahan pembawaan narasi"
+      ></textarea>
+
+      <button id="copyVoiceStyleButton" class="secondary" type="button">
+        Salin rekomendasi Style VO
+      </button>
+<label for="voiceOverScript">NASKAH SIAP DIBACAKAN</label>
+      <textarea
+        id="voiceOverScript"
+        rows="12"
+        maxlength="100000"
+        placeholder="Tempel atau ketik naskah sendiri di sini. Tidak perlu menekan AMBIL SKRIP.
+
+Kamu tetap bisa mengedit naskah sebelum menghasilkan audio."
+      ></textarea>
+<div class="script-source">
+        <h3>04. PENGATURAN GENERATE SUARA</h3>
+        <p class="hint">
+          Atur karakter suara yang akan membacakan naskah. Pengaturan ini digunakan oleh mesin Gemini Text-to-Speech.
+        </p>
+      </div>
+
+      <label for="voiceOverMode">MODE VOICE OVER</label>
+      <select id="voiceOverMode">
+        <option value="single" selected>Single Voice â€” satu suara narator</option>
+        <option value="multi">Multi Voice â€” beberapa karakter suara</option>
+      </select>
+
+      <p class="hint">
+        Single Voice cocok untuk narasi satu pembawa cerita. Multi Voice disiapkan untuk membedakan suara narator dan dialog karakter.
+      </p>
+
+      <label for="voiceOverVoice">PILIH KARAKTER SUARA (30 PILIHAN)</label>
+      <select id="voiceOverVoice">
+        <option value="Kore">Kore â€” Perempuan Â· tegas, jernih</option>
+        <option value="Aoede">Aoede â€” Perempuan Â· ringan, ekspresif</option>
+        <option value="Leda">Leda â€” Perempuan Â· lembut</option>
+        <option value="Zephyr">Zephyr â€” Gender netral Â· cerah, ringan</option>
+        <option value="Puck">Puck â€” Gender netral Â· ceria, ekspresif</option>
+        <option value="Charon">Charon â€” Laki-laki Â· berat, matang</option>
+        <option value="Fenrir">Fenrir â€” Laki-laki Â· kuat, mantap</option>
+        <option value="Orus">Orus â€” Laki-laki Â· tegas</option>
+        <option value="Callirrhoe">Callirrhoe â€” Gender tidak ditetapkan oleh katalog Â· Hangat, mengalir</option>
+        <option value="Autonoe">Autonoe â€” Gender tidak ditetapkan oleh katalog Â· Lembut, tenang</option>
+        <option value="Enceladus">Enceladus â€” Gender tidak ditetapkan oleh katalog Â· Dalam, bertekstur</option>
+        <option value="Iapetus">Iapetus â€” Gender tidak ditetapkan oleh katalog Â· Jelas, stabil</option>
+        <option value="Umbriel">Umbriel â€” Gender tidak ditetapkan oleh katalog Â· Tenang, lembut</option>
+        <option value="Algieba">Algieba â€” Gender tidak ditetapkan oleh katalog Â· Berwibawa</option>
+        <option value="Despina">Despina â€” Gender tidak ditetapkan oleh katalog Â· Ringan, bersahabat</option>
+        <option value="Erinome">Erinome â€” Gender tidak ditetapkan oleh katalog Â· Halus, hangat</option>
+        <option value="Algenib">Algenib â€” Gender tidak ditetapkan oleh katalog Â· Rendah, berkarakter</option>
+        <option value="Rasalgethi">Rasalgethi â€” Gender tidak ditetapkan oleh katalog Â· Ekspresif, kuat</option>
+        <option value="Laomedeia">Laomedeia â€” Gender tidak ditetapkan oleh katalog Â· Cerah, hidup</option>
+        <option value="Achernar">Achernar â€” Gender tidak ditetapkan oleh katalog Â· Lembut, jernih</option>
+        <option value="Alnilam">Alnilam â€” Gender tidak ditetapkan oleh katalog Â· Mantap, seimbang</option>
+        <option value="Schedar">Schedar â€” Gender tidak ditetapkan oleh katalog Â· Hangat, dewasa</option>
+        <option value="Gacrux">Gacrux â€” Gender tidak ditetapkan oleh katalog Â· Dalam, tenang</option>
+        <option value="Pulcherrima">Pulcherrima â€” Gender tidak ditetapkan oleh katalog Â· Ceria, ramah</option>
+        <option value="Achird">Achird â€” Gender tidak ditetapkan oleh katalog Â· Ramah, natural</option>
+        <option value="Zubenelgenubi">Zubenelgenubi â€” Gender tidak ditetapkan oleh katalog Â· Berkarakter, stabil</option>
+        <option value="Vindemiatrix">Vindemiatrix â€” Gender tidak ditetapkan oleh katalog Â· Jernih, lembut</option>
+        <option value="Sadachbia">Sadachbia â€” Gender tidak ditetapkan oleh katalog Â· Cerah, optimistis</option>
+        <option value="Sadaltager">Sadaltager â€” Gender tidak ditetapkan oleh katalog Â· Tenang, berwibawa</option>
+        <option value="Sulafat">Sulafat â€” Gender tidak ditetapkan oleh katalog Â· Lentur, ekspresif</option>
+      </select>
+
+      <label for="voiceOverLanguage">BAHASA NARASI</label>
+      <select id="voiceOverLanguage">
+        <option value="id-ID" selected>Bahasa Indonesia</option>
+        <option value="en-US">English (United States)</option>
+        <option value="en-GB">English (United Kingdom)</option>
+        <option value="ms-MY">Bahasa Melayu</option>
+        <option value="jv-ID">Bahasa Jawa</option>
+      </select>
+
+      <label for="voiceOverStyle">ARAHAN PEMBAWAAN SUARA</label>
+      <textarea
+        id="voiceOverStyle"
+        rows="5"
+        maxlength="10000"
+        placeholder="Contoh: Female Indonesian narrator, approximately 25â€“30 years old, warm Javanese accent, emotional and natural delivery, clear pronunciation, moderate pace, gentle pauses."
+      ></textarea>
+
+      <p class="hint">
+        Arahan suara dapat diisi otomatis berdasarkan rekomendasi Style VO atau kamu tulis sendiri.
+      </p>
+
+      <div class="script-source">
+        <h3>05. GENERATE AUDIO</h3>
+        <p class="hint">
+          Hasilkan audio narasi langsung menggunakan mesin Gemini TTS yang terhubung dengan Local Engine ANIMACUAN.
+        </p>
+      </div>
+
+      <button id="generateVoiceOverButton" class="primary" type="button">
+        ðŸŽ§ GENERATE VOICE OVER
+      </button>
+
+      <p id="voiceOverGenerateStatus" class="hint" aria-live="polite">
+        Siap menghasilkan audio. Pastikan naskah dan pengaturan suara sudah sesuai.
+      </p>
+
+      <div class="script-source">
+        <h3>06. PREVIEW DAN DOWNLOAD AUDIO</h3>
+        <p class="hint">
+          Dengarkan hasil narasi sebelum menyimpan audio ke komputer.
+        </p>
+      </div>
+
+      <audio
+        id="voiceOverPlayer"
+        controls
+        preload="metadata"
+        hidden
+      ></audio>
+
+      <div class="api-actions">
+        <button id="downloadVoiceOverButton" class="secondary" type="button" disabled>
+          â¬‡ UNDUH AUDIO WAV
+        </button>
+      </div>
+
+      <p id="voiceOverDownloadStatus" class="hint" aria-live="polite">
+        Belum ada audio yang dihasilkan.
+      </p>
+
+      <div class="script-source">
+        <h3>ALTERNATIF: GOOGLE AI STUDIO</h3>
+        <p class="hint">
+          Jika ingin mengatur eksperimen suara secara manual, kamu tetap dapat membuka Google AI Studio.
+        </p>
+      </div>
+
+      <button id="openGoogleAIStudioButton" class="secondary" type="button">
+        BUKA GOOGLE AI STUDIO
+      </button>
+</section>
+
+    <!-- 06. GAYA VISUAL & STORYBOARD -->
+    <section id="sceneSection" class="step">
+      <div class="step-title">
+        <span class="step-icon">06</span>
+        <div>
+          <h2>Storyboard</h2>
+          <p>Pilih alur produksi dan susun visual cerita.</p>
+        </div>
+      </div>
+      <div class="ac-video-mode-switch" role="group" aria-label="Pilih alur produksi">
+        <button id="videoNarrasiButton" class="primary active" type="button" aria-pressed="true">VIDEO NARASI</button>
+        <button id="videoAnimasiButton" class="secondary" type="button" aria-pressed="false">VIDEO ANIMASI</button>
+      </div>
+      <div id="videoNarrasiPanel">
+        <p class="hint">VIDEO NARASI menggunakan naskah dan audio Voice Over yang sudah ada. Tahap ini tidak membuat ulang naskah atau audio. Scene dibagi mengikuti alur narasi, lalu durasinya disesuaikan dengan panjang audio.</p>
+        <div class="storyboard-style-card">
+          <div class="storyboard-style-heading">
+            <div>
+              <h3>GALERI GAYA VISUAL VIDEO NARASI</h3>
+              <p class="hint">Pilih satu gaya visual untuk Video Narasi. Seluruh pilihan tersedia dalam galeri.</p>
+            </div>
+            <span id="narrationStyleCount" class="style-count">45 GAYA</span>
+          </div>
+          <div id="narrationStyleGallery" class="narration-style-gallery" role="group" aria-label="Galeri gaya visual video narasi"></div>
+          <p id="narrationStyleNote" class="hint" aria-live="polite"></p>
+        </div>
+        <section id="storyBibleSection" class="step character-after-style-section">
+          <div class="step-title">
+            <span class="step-icon">07</span>
+            <div>
+              <h2>Karakter</h2>
+              <p>Bangun dan kelola seluruh karakter setelah gaya visual Video Narasi dipilih.</p>
+            </div>
+          </div>
+          <div id="storyBibleContent" class="character-after-style-card">
+          <div class="character-action-row">
+            <button id="generateCharacterDetailsButton" class="primary" type="button">âœ¨ DETAIL OTOMATIS</button>
+            <button id="addCharacterButton" class="secondary" type="button">+ TAMBAH KARAKTER</button>
+          </div>
+          <label for="characterGuide">DETAIL KARAKTER â€” ACUAN KONSISTENSI</label>
+          <textarea id="characterGuide" rows="6" maxlength="30000" placeholder="Detail karakter akan ditampilkan di sini.
+
+Pilih gaya visual terlebih dahulu, lalu susun detail karakter yang akan menjadi acuan tetap untuk semua scene."></textarea>
+          <p class="hint">Detail identitas, bentuk, pakaian, warna, dan ciri khas karakter dikunci sebagai referensi untuk seluruh scene. Hanya pose, ekspresi, gestur, aktivitas, kamera, pencahayaan, dan latar yang boleh berubah.</p>
+          <p id="storyBibleStatus" class="hint" aria-live="polite"></p>
+          </div>
+        </section>
+        <div class="step-title storyboard-substep-title">
+          <span class="step-icon">08</span>
+          <div>
+            <h2>Storyboard &amp; Scene</h2>
+            <p>Susun scene berdasarkan naskah dan audio Voice Over.</p>
+          </div>
+        </div>
+        <button id="openAnimacuanCanvasButton" class="secondary canvas-open-button" type="button" aria-label="BUKA CANVAS ANIMACUAN"><span class="canvas-connection-dot disconnected" id="canvasConnectionDot" aria-hidden="true"></span><span class="canvas-open-label">BUKA CANVAS</span><span class="canvas-connection-text" id="canvasConnectionText">Belum terhubung</span></button>
+        <p id="canvasConnectionDetails" class="canvas-connection-details" aria-live="polite">Status koneksi Canvas akan tampil di sini.</p>
+        <p class="canvas-window-note">Canvas Gemini ANIMACUAN. Setelah terhubung, gambar dibuat otomatis dan hasilnya masuk ke panel Storyboard.</p>
+        <div class="storyboard-source-card">
+          <label for="sceneEpisodeSelect">SUMBER NASKAH VO</label>
+          <select id="sceneEpisodeSelect" hidden></select>
+          <p id="sceneSourceInfo" class="hint">Memeriksa naskah dan audio Voice Over...</p>
+          <div class="api-actions">
+            <button id="sceneLoadAudioButton" class="secondary" type="button">IMPOR AUDIO VO YANG SUDAH ADA</button>
+            <input id="sceneAudioFileInput" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg" hidden>
+          </div>
+          <audio id="sceneAudioPlayer" controls preload="metadata" hidden></audio>
+          <p id="sceneAudioInfo" class="hint">Audio VO akan digunakan untuk menghitung durasi dan pembagian waktu scene.</p>
+        </div>
+        <section class="storyboard-master-prompt-card" aria-labelledby="storyboardMasterPromptLabel">
+          <label id="storyboardMasterPromptLabel" for="storyboardMasterPrompt">MASTER PROMPT CERITA / VISUAL</label>
+          <textarea id="storyboardMasterPrompt" rows="7" maxlength="30000" placeholder="Tempel master prompt dari cerita yang sudah kamu buat sebelumnya di luar VND. Prompt ini akan menjadi arahan tambahan untuk semua gambar scene yang di-generate otomatis."></textarea>
+          <p class="hint">Prompt ini diterapkan ke seluruh scene dalam proses Generate maupun Generate Otomatis. Isi tersimpan otomatis di komputer ini dan bisa kamu ubah kapan saja.</p>
+        </section>
+        <div class="storyboard-controls">
+          <div>
+            <label for="sceneTargetSeconds">TARGET DURASI PER SCENE</label>
+            <select id="sceneTargetSeconds">
+              <option value="2">2 detik</option>
+              <option value="2.5">2,5 detik</option>
+              <option value="3">3 detik</option>
+              <option value="4">4 detik</option>
+              <option value="5">5 detik</option>
+              <option value="6">6 detik</option>
+              <option value="7">7 detik</option>
+              <option value="8" selected>8 detik</option>
+            </select>
+          </div>
+          <button id="analyzeNarrationScenesButton" class="primary" type="button">ANALISIS VO &amp; SUSUN SCENE</button>
+        </div>
+
+        <div id="sceneMetrics" class="storyboard-metrics" hidden></div>
+        <div id="sceneResults" class="storyboard-results"></div>
+      </div>
+      <div id="videoAnimasiPanel" class="storyboard-coming-soon" hidden>
+        <h3>VIDEO ANIMASI</h3>
+        <p>Alur Video Animasi akan dikerjakan setelah Video Narasi selesai. Pilihan metode yang direncanakan: Animasi Lokal 2D dan Animasi AI.</p>
+        <div class="storyboard-style-card">
+          <h3>GAYA VISUAL VIDEO ANIMASI</h3>
+          <label for="animationFamilySelect">KELUARGA GAYA</label>
+          <select id="animationFamilySelect"></select>
+          <label for="animationStyleSelect">PILIHAN GAYA</label>
+          <select id="animationStyleSelect"></select>
+          <p id="animationStyleNote" class="hint"></p>
+        </div>
+        <p class="hint">Pengaturan gaya Video Animasi terpisah dari Video Narasi. Belum ada proses produksi atau pemanggilan layanan AI pada tombol ini.</p>
+      </div>
+      <p id="sceneStatus" class="hint" aria-live="polite"></p>
+    </section>
+
+    <!-- 09. STUDIO AUDIO -->
+    <section id="audioSection" class="step">
+      <div class="step-title"><span class="step-icon">09</span><div><h2>Studio Audio</h2><p>Musik mengikuti emosi cerita; SFX mengikuti kejadian.</p></div></div>
+      <div class="audio-workflow-card soundza-key-card">
+        <h3>SUMBER AUDIO OTOMATIS â€” SOUNDZA</h3>
+        <p class="hint">Masukkan API Key Soundza satu kali. Key diuji lalu disimpan terenkripsi di Windows DPAPI pada Local Engine; tidak dikirim ke kode extension atau GitHub.</p>
+        <label for="soundzaApiKeyInput">SOUNDZA API KEY</label>
+        <input id="soundzaApiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel API Key Soundza di sini">
+        <div class="api-actions"><button id="soundzaSaveKeyButton" class="secondary" type="button">UJI &amp; SIMPAN API KEY</button></div>
+        <p id="soundzaKeyStatus" class="hint" aria-live="polite">Status API Key Soundza sedang diperiksa...</p>
+        <p class="hint"><a href="https://soundza.com" target="_blank" rel="noopener noreferrer">Powered by Soundza</a> Â· Music dan SFX dicari lalu diunduh otomatis ke Library melalui antrean terpisah.</p>
+      </div>
+      <div class="audio-workflow-card">
+        <label class="audio-main-check"><input id="audioMusicEnabled" type="checkbox"> AKTIFKAN MUSIK</label>
+        <p class="hint">Musik tidak wajib selalu ada. Analisis naskah dan VO; musik hanya masuk saat emosi cerita membutuhkannya. Bagian biasa tetap tanpa musik.</p>
+        <button id="audioMusicAnalyze" class="primary" type="button" disabled>MUSIC OTOMATIS</button>
+        <div id="audioMusicResults" class="audio-results"><p class="hint">Centang Aktifkan Musik, lalu tekan MUSIC OTOMATIS untuk menganalisis naskah dan Library Musik.</p></div>
+        <button id="audioMusicApply" class="secondary" type="button">TERAPKAN OTOMATIS</button>
+        <p class="hint">MUSIC OTOMATIS menganalisis kebutuhan cerita, memeriksa Library Musik, lalu mengunduh file yang belum tersedia dari Soundza secara berurutan. TERAPKAN OTOMATIS memasang file Library yang tersedia ke rencana timeline render MP4.</p>
+        <div id="audioMusicLibraryStatus" class="audio-library-status hint">ANIMACUAN akan memeriksa koleksi musik lokal secara otomatis.</div>
+      </div>
+      <div class="audio-workflow-card">
+        <label class="audio-main-check"><input id="audioSfxEnabled" type="checkbox"> AKTIFKAN SFX</label>
+        <p class="hint">AI memilih efek suara sesuai tindakan dan kejadian yang benar-benar terjadi.</p>
+        <button id="audioSfxAnalyze" class="primary" type="button" disabled>SFX OTOMATIS</button>
+        <div id="audioSfxResults" class="audio-results"><p class="hint">Centang Aktifkan SFX, lalu tekan SFX OTOMATIS untuk menganalisis kejadian dan Library SFX.</p></div>
+        <button id="audioSfxApply" class="secondary" type="button">TERAPKAN OTOMATIS</button>
+        <p class="hint">SFX OTOMATIS menganalisis kejadian, memeriksa Library SFX, lalu mengunduh file yang belum tersedia dari Soundza secara berurutan. TERAPKAN OTOMATIS memasang file Library yang tersedia ke rencana timeline render MP4.</p>
+        <div id="audioSfxLibraryStatus" class="audio-library-status hint">ANIMACUAN akan memeriksa koleksi SFX lokal secara otomatis.</div>
+      </div>
+      <p id="audioStatus" class="hint" aria-live="polite">Siap memeriksa Library lokal dan menganalisis kebutuhan audio.</p>
+    </section>
+
+    <!-- 10. SUBTITLE DAN WATERMARK -->
+    <section id="subtitleSection" class="step">
+      <div class="step-title">
+        <span class="step-icon">10</span>
+        <div><h2>Subtitle &amp; Watermark</h2><p>Atur langsung pada tampilan video. Tarik teks atau logo untuk memindahkan posisinya.</p></div>
+      </div>
+
+      <div class="sw-panel">
+        <div class="sw-panel-head"><div><h3>SUBTITLE VIDEO</h3><p class="hint">Buat subtitle dari naskah Voice Over, lalu sesuaikan tampilannya.</p></div><label class="sw-toggle"><input id="swSubtitleEnabled" type="checkbox"><span>AKTIF</span></label></div>
+        <div class="sw-toolbar">
+          <button id="swGenerateSubtitles" class="primary" type="button">BUAT DARI NASKAH VO</button>
+          <button id="swExportSrt" class="secondary" type="button">EKSPOR SRT</button>
+        </div>
+        <p id="swSubtitleSource" class="hint">Sumber: naskah Voice Over aktif.</p>
+        <p id="swSubtitleStatus" class="hint" aria-live="polite"></p>
+
+        <div class="sw-editor-group">
+          <h4>FONT SUBTITLE</h4>
+          <div id="swFontChoices" class="sw-font-choices" role="group" aria-label="Pilih jenis font"></div>
+          <select id="swFontSelect" class="sw-font-select" aria-label="Pilih font subtitle" hidden>
+            <option value="Arial">Arial â€” Modern</option>
+            <option value="Arial Black">Arial Black â€” Black Bold</option>
+            <option value="Bahnschrift">Bahnschrift â€” Condensed</option>
+            <option value="Calibri">Calibri â€” Clean</option>
+            <option value="Cambria">Cambria â€” Editorial</option>
+            <option value="Candara">Candara â€” Soft</option>
+            <option value="Comic Sans MS">Comic Sans MS â€” Casual</option>
+            <option value="Consolas">Consolas â€” Monospace</option>
+            <option value="Constantia">Constantia â€” Classic Serif</option>
+            <option value="Corbel">Corbel â€” Humanist</option>
+            <option value="Courier New">Courier New â€” Typewriter</option>
+            <option value="Franklin Gothic Medium">Franklin Gothic Medium â€” Strong</option>
+            <option value="Gabriola">Gabriola â€” Decorative</option>
+            <option value="Garamond">Garamond â€” Elegant Serif</option>
+            <option value="Georgia">Georgia â€” Serif</option>
+            <option value="Impact">Impact â€” Bold Display</option>
+            <option value="Lucida Console">Lucida Console â€” Terminal</option>
+            <option value="Lucida Sans Unicode">Lucida Sans Unicode â€” Sans Serif</option>
+            <option value="Microsoft Sans Serif">Microsoft Sans Serif â€” Neutral</option>
+            <option value="Palatino Linotype">Palatino Linotype â€” Classic Serif</option>
+            <option value="Perpetua">Perpetua â€” Literary</option>
+            <option value="Rockwell">Rockwell â€” Slab Serif</option>
+            <option value="Segoe Print">Segoe Print â€” Handwriting</option>
+            <option value="Segoe Script">Segoe Script â€” Handwriting</option>
+            <option value="Segoe UI">Segoe UI â€” Clean UI</option>
+            <option value="Tahoma">Tahoma â€” Compact</option>
+            <option value="Times New Roman">Times New Roman â€” Classic</option>
+            <option value="Trebuchet MS">Trebuchet MS â€” Friendly</option>
+            <option value="Verdana">Verdana â€” Wide</option>
+            <option value="Book Antiqua">Book Antiqua â€” Antiqua</option>
+          </select>
+          <p class="hint">30 pilihan font. Setiap nama ditampilkan menggunakan bentuk huruf font tersebut; font yang tersedia di Windows akan tampil paling akurat.</p>
+        </div>
+
+        <div class="sw-settings-grid sw-subtitle-controls">
+          <label class="sw-control sw-size-control">UKURAN FONT <output id="swFontSizeValue">42 px</output><input id="swFontSize" type="range" min="18" max="72" value="42"></label>
+          <label class="sw-control sw-karaoke-control">KARAOKE HIGHLIGHT <span class="sw-inline-control"><input id="swKaraokeEnabled" type="checkbox" checked> AKTIF</span><button type="button" class="sw-color-swatch" id="swKaraokeColorSwatch" aria-label="Pilih warna kata aktif"><span></span></button><div class="sw-palette" id="swKaraokePalette" hidden></div></label>
+          <label class="sw-control sw-display-control">TAMPILAN SUBTITLE
+            <select id="swWordsPerLine"><option value="3">3 kata</option><option value="4" selected>4 kata</option><option value="5">5 kata</option></select>
+          </label>
+          <label class="sw-control">WARNA TEKS <button type="button" class="sw-color-swatch" id="swTextColorSwatch" aria-label="Pilih warna teks"><span></span></button><div class="sw-palette" id="swTextPalette" hidden></div></label>
+          <label class="sw-control">WARNA OUTLINE <button type="button" class="sw-color-swatch" id="swOutlineColorSwatch" aria-label="Pilih warna outline"><span></span></button><div class="sw-palette" id="swOutlinePalette" hidden></div></label>
+        </div>
+        <div class="sw-preview-block"><div class="sw-preview-toolbar"><strong>PREVIEW VIDEO â€” SUBTITLE + WATERMARK</strong><span id="swSubtitlePreviewRatio">9:16</span></div>
+          <div class="sw-preview-wrap"><div id="swSubtitlePreviewFrame" class="sw-video-preview" data-ratio="9:16"><div class="sw-preview-scene"><div class="sw-scene-light"></div><div class="sw-scene-horizon"></div></div><div id="swSubtitlePreview" class="sw-subtitle-preview" role="button" tabindex="0" aria-label="Geser subtitle">Aku pulang ke rumah</div><div id="swWatermarkPreview" class="sw-watermark-preview" role="button" tabindex="0" aria-label="Geser watermark"><img id="swWatermarkLogoPreview" alt="Logo watermark" hidden><strong id="swWatermarkTextPreview">DI BALIK PINTU RUMAH</strong></div></div></div>
+          <p class="hint">Geser subtitle dan watermark langsung pada satu preview video.</p>
+        </div>
+      </div>
+
+      <div class="sw-panel">
+        <div class="sw-panel-head"><div><h3>WATERMARK / IDENTITAS BRAND</h3><p class="hint">Pratinjau berubah langsung saat pengaturan diubah.</p></div><label class="sw-toggle"><input id="swWatermarkEnabled" type="checkbox"><span>AKTIF</span></label></div>
+        <div class="sw-watermark-types">
+          <label><input id="swLogoEnabled" type="checkbox"> LOGO GAMBAR</label>
+          <label><input id="swTextEnabled" type="checkbox"> TULISAN</label>
+        </div>
+        <label class="sw-file-label" for="swLogoFile">PILIH LOGO (PNG / JPG / WEBP)</label>
+        <input id="swLogoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <div class="sw-watermark-text-fields">
+          <label for="swWatermarkText">TEKS WATERMARK</label>
+          <input id="swWatermarkText" type="text" maxlength="60" placeholder="Contoh: DI BALIK PINTU RUMAH">
+        </div>
+        <div class="sw-settings-grid sw-watermark-controls">
+          <label class="sw-control">UKURAN WATERMARK <output id="swWatermarkSizeValue">14%</output><input id="swWatermarkSize" type="range" min="5" max="35" value="14"></label>
+          <label class="sw-control">TRANSPARANSI WATERMARK <output id="swWatermarkOpacityValue">70%</output><input id="swWatermarkOpacity" type="range" min="10" max="100" value="70"></label>
+          <label class="sw-control">POSISI WATERMARK <output id="swWatermarkYValue">15%</output><input id="swWatermarkY" type="range" min="5" max="95" value="15"></label>
+          <label class="sw-control">WARNA TULISAN <button type="button" class="sw-color-swatch" id="swWatermarkColorSwatch" aria-label="Pilih warna watermark"><span></span></button><div class="sw-palette" id="swWatermarkPalette" hidden></div></label>
+        </div>
+        <p id="swWatermarkStatus" class="hint" aria-live="polite">Pilih jenis watermark, lalu atur tampilannya di preview.</p>
+      </div>
+      <p class="sw-note">Pengaturan subtitle dan watermark disimpan di perangkat. Keduanya ditargetkan tertanam permanen saat proses render MP4 tersedia.</p>
+    </section>
+
+    <!-- 11. RENDER / EXPORT -->
+    <section id="exportSection" class="step">
+      <div class="step-title">
+        <span class="step-icon">11</span>
+        <div>
+          <h2>Render Video MP4</h2>
+          <p>Render hasil akhir video dengan pengaturan subtitle dan watermark.</p>
+        </div>
+      </div>
+
+      <p class="hint">
+        Pilihan resolusi, FPS, format video, dan estimasi waktu render akan disesuaikan dengan kemampuan komputer.
+      </p>
+
+      <button id="exportButton" class="primary" type="button" disabled>
+        â–¶ BUAT VIDEO MP4
+        <small>Mesin produksi belum tersedia</small>
+      </button>
+
+      <div id="renderProgressTrack" class="render-progress-track" role="progressbar" aria-label="Progres render video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+        <div id="renderProgressBar" class="render-progress-bar"></div>
+      </div>
+      <p id="exportMessage" class="hint" aria-live="polite">
+        Penghubung lokal sedang diperiksa.
+      </p>
+    </section>
+
+    <footer>
+      <span>ANIMACUAN Â· Versi 0.7.0</span>
+      <span>Visual tanpa mata</span>
+   </footer>
+  </main>
+
+  <script src="desktop-shim.js"></script>
+  <script src="storyboard.js"></script>
+  <script src="sidepanel.js"></script>
+  <script src="audio-manager.js"></script>
+  <script src="subtitle-watermark.js"></script>
+  <script src="project-manager.js"></script>
+  <script type="module" src="render-engine.js"></script>
+</body>
+</html>
+

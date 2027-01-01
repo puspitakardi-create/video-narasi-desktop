@@ -1,0 +1,15 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+*.log
+browser-profile/
+downloads/
+renders/
+library/
+projects/
+settings/
+_backup/
+_PATCH-*/
+*.bak
+*.backup
