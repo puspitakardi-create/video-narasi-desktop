@@ -1484,7 +1484,7 @@ Hanya keluarkan JSON valid.
     maxOutputTokens: 16384
   });
 
-  const improved = getText(
+  let improved = getText(
     result.improvedScript,
     MAX_SCRIPT_LENGTH
   );
@@ -1493,6 +1493,10 @@ Hanya keluarkan JSON valid.
     throw new Error(
       `${providerName()} tidak menghasilkan naskah perbaikan.`
     );
+  }
+
+  if (body.storyFormat !== 'serial' || Number(body.episodeCount) === 1) {
+    improved = await repairSingleVideoDuration(improved, body);
   }
 
   return {
@@ -1790,6 +1794,12 @@ PETUNJUK:
 13. Jangan mengubah identitas fisik, nama, usia, pakaian permanen, warna, ciri khas, atau relasi karakter demi gaya visual.
 14. Pisahkan identitas karakter yang wajib tetap dari arahan rendering visual; gaya visual hanya mengatur cara menggambar, bukan mengganti desain atau identitas karakter.
 15. Jika gaya visual belum dipilih, jangan mengarang pilihan gaya; susun identitas karakter secara netral.
+16. ATURAN VISUAL KERAS INTERNAL: karakter tidak boleh memiliki mata dalam bentuk apa pun, termasuk bola mata, pupil, iris, sklera, garis mata, kelopak, bulu mata, titik, lingkaran, atau tanda menyerupai mata. Mata terpejam pun harus tetap berupa area wajah polos tanpa garis kelopak.
+17. Kacamata diperbolehkan, tetapi bagian dalam lensa wajib kosong dan hanya boleh berwarna putih, hitam, atau warna kulit wajah. Jangan membuat pantulan, highlight, atau bayangan menyerupai mata.
+18. Tetapkan detail pakaian permanen secara spesifik: model dan warna jilbab/penutup kepala, baju, celana/rok, sandal, sepatu, dan aksesori. Semua wajib konsisten di setiap scene.
+19. Tetapkan kondisi waktu dan suasana: siang, sore, senja, malam, dini hari, cuaca, dan karakteristik cahaya. Pertahankan kesinambungannya antar-scene kecuali perubahan memang didukung naskah.
+20. Petakan lokasi secara rinci untuk ruang indoor maupun outdoor, termasuk pintu, jendela, perabot, bangunan, jalan, halaman, dan posisi relatif elemen latar. Jika lokasi tidak berubah, background dan tata ruang harus tetap sama.
+21. Ketentuan ini adalah instruksi internal wajib untuk Prompt Master dan Character Guide; jangan tampilkan sebagai teks UI atau catatan kepada pengguna.
 
 Keluarkan JSON:
 {
