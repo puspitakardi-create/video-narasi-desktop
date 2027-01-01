@@ -1779,16 +1779,16 @@ DURASI SETIAP EPISODE DAN PANJANG UCAPAN:
 ${durations.map((duration, index) => {
     const minutes = duration / 60;
     const minWords = Math.round(minutes * 100);
-    const maxWords = Math.round(minutes * 110);
-    return `Episode ${index + 1}: ${duration} detik (${formatDuration(duration)} — WAJIB ${minWords}-${maxWords} kata yang benar-benar diucapkan.`;
+    return `Episode ${index + 1}: ${duration} detik (${formatDuration(duration)} — MINIMAL ${minWords} kata yang benar-benar diucapkan; tidak ada batas maksimum.`;
   }).join('\n')}
 
 ATURAN DURASI WAJIB:
-- Kecepatan baca acuan 100-110 kata per menit.
+- Standar kelayakan adalah MINIMAL 100 kata per menit; tidak ada batas maksimum.
 - Hitung hanya kata yang diucapkan; jangan menghitung judul, arahan visual, timestamp, atau catatan produksi.
-- Untuk episode 3 menit, naskah harus 300-330 kata.
-- Jangan membuat episode jauh lebih panjang atau lebih pendek dari target.
-- Jika ada banyak episode, bagi cerita secara merata sesuai target durasi masing-masing.
+- Episode 3 menit wajib minimal 300 kata; 300 kata atau lebih diterima.
+- Jangan memotong atau memadatkan cerita hanya untuk mengejar angka.
+- Utamakan cerita utuh, alami, berkualitas, dan tidak bertele-tele.
+- Jika ada banyak episode, kembangkan setiap episode sesuai durasi minimumnya tanpa memaksakan panjang yang sama.
 
 STRUKTUR CERITA:
 1. Episode pertama memperkenalkan cerita, tokoh, situasi, dan konflik utama secara menarik.
@@ -2027,7 +2027,7 @@ Ketentuan:
 - Buat pembukaan lebih menarik.
 - Perbaiki dialog agar terdengar alami.
 - Jangan mengarang perubahan besar.
-- Sesuaikan panjang naskah dengan durasi: ${Math.round(payload.duration / 60 * 100)}-${Math.round(payload.duration / 60 * 110)} kata yang benar-benar diucapkan.
+- Panjang naskah minimal ${Math.round(payload.duration / 60 * 100)} kata yang benar-benar diucapkan; tidak ada batas maksimum. Jangan memotong cerita untuk mengejar jumlah kata.
 - ${payload.scriptMode === 'dialog' ? 'MODE DIALOG: pertahankan naskah produksi lengkap, termasuk adegan, arahan visual, narasi, dan dialog.' : 'MODE NARASI: hasil akhir hanya narasi dan dialog siap dibacakan; hapus timestamp, judul/nomor scene, arahan visual/kamera, deskripsi aksi non-ucapan, musik, SFX, transisi, dan catatan produksi.'}
 - Jangan memberikan analisis atau komentar.
 - Kembalikan hanya naskah hasil perbaikan.
@@ -2111,7 +2111,7 @@ Ketentuan:
 - Gunakan dialog hidup dan tidak kaku.
 - Pertahankan konsistensi karakter.
 - Sesuaikan dengan genre, format, dan durasi.
-- Untuk durasi ${formatDuration(payload.duration)}, gunakan sekitar ${Math.round(payload.duration / 60 * 100)}-${Math.round(payload.duration / 60 * 110)} kata yang benar-benar diucapkan.
+- Untuk durasi ${formatDuration(payload.duration)}, naskah wajib minimal ${Math.round(payload.duration / 60 * 100)} kata yang benar-benar diucapkan. Tidak ada batas maksimum; jangan memotong cerita hanya demi angka.
 - Hindari pengulangan.
 - Jangan memberikan analisis atau komentar.
 ${payload.scriptMode === 'dialog' ? '- MODE DIALOG: hasilkan naskah produksi lengkap dengan adegan, arahan visual, narasi, dan dialog.' : '- MODE NARASI: hasilkan hanya narasi dan dialog siap dibacakan. Hilangkan timestamp, judul/nomor scene, arahan visual/kamera, deskripsi aksi yang tidak diucapkan, musik, SFX, transisi, dan catatan produksi.'}
@@ -2443,17 +2443,15 @@ async function generate(task) {
           const words = countWords(episode.script);
           const seconds = storyStructure.episodeDurations[index];
           const min = Math.round(seconds / 60 * 100);
-          const max = Math.round(seconds / 60 * 110);
-          if (words < min || words > max) {
-            needsRepair.push(`Episode ${index + 1}: ${words} kata; target ${min}-${max} kata.`);
+          if (words < min) {
+            needsRepair.push(`Episode ${index + 1}: ${words} kata; minimal ${min} kata.`);
           }
         });
       } else {
         const words = countWords(typeof result.text === 'string' ? result.text : '');
         const min = Math.round(storyStructure.duration / 60 * 100);
-        const max = Math.round(storyStructure.duration / 60 * 110);
-        if (words < min || words > max) {
-          needsRepair.push(`Naskah tunggal: ${words} kata; target ${min}-${max} kata.`);
+        if (words < min) {
+          needsRepair.push(`Naskah tunggal: ${words} kata; minimal ${min} kata.`);
         }
       }
       if (needsRepair.length) {
@@ -4682,9 +4680,8 @@ async function generateEpisodeBlob(episode) {
   const durationSeconds = Math.max(60, Number(episode.duration) || 180);
   const spokenWords = countWords(episode.script);
   const minimumWords = Math.round((durationSeconds / 60) * 100);
-  const maximumWords = Math.round((durationSeconds / 60) * 110);
-  if (spokenWords < minimumWords || spokenWords > maximumWords) {
-    throw new Error(`Naskah Episode ${episode.episode} berjumlah ${spokenWords} kata. Untuk durasi ${formatDuration(durationSeconds)}, rentang yang diterima adalah ${minimumWords}-${maximumWords} kata. Kembali ke tahap Naskah dan sesuaikan panjang naskah dalam mode NARATOR.`);
+  if (spokenWords < minimumWords) {
+    throw new Error(`Naskah Episode ${episode.episode} berjumlah ${spokenWords} kata. Untuk durasi ${formatDuration(durationSeconds)}, jumlah minimal adalah ${minimumWords} kata. Kembali ke tahap Naskah dan kembangkan cerita tanpa memotong bagian penting.`);
   }
   const profile = await ensureSeriesVoiceProfile();
   const lockedVoice = profile.voice_id;
