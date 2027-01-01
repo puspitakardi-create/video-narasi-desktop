@@ -951,32 +951,30 @@ ${settings.episodeCount}
 DURASI PER EPISODE:
 ${settings.episodeDuration} detik
 
-DURASI KHUSUS SETIAP EPISODE:
+BATAS MINIMUM SETIAP EPISODE:
 ${Array.from({ length: settings.episodeCount }, (_, index) => {
   const seconds = settings.episodeDurations[index] || settings.episodeDuration;
-  const { minimumWords, maximumWords } = getNarrativeWordRange(seconds);
-  return `Episode ${index + 1}: ${seconds} detik â€” batas minimum ${minimumWords} kata; tidak ada batas maksimum yang benar-benar diucapkan.`;
-}).join('\n')}
+  const minimumWords = Math.round((seconds / 60) * 100);
+  return `Episode ${index + 1}: ${seconds} detik — minimal ${minimumWords} kata yang benar-benar diucapkan; tanpa batas maksimum.`;
+}).join('\\n')}
 
 ATURAN DURASI SERIAL:
-- Gunakan rentang kata fleksibel sesuai durasi: 1 menit 100-130 kata, 2 menit 200-230 kata, 3 menit 300-330 kata, lalu setiap tambahan menit menambah 100 kata pada batas bawah dan atas.
-- Hasil yang berada di dalam rentang minimum-maksimum dinyatakan memenuhi durasi; tidak perlu mengejar jumlah kata yang tepat.
-- Jangan menganggap durasi episode terpenuhi hanya karena ada jeda, musik, atau visual.
-- Utamakan cerita yang utuh, alami, dan berkualitas selama masih berada dalam rentang kata.
+- Syarat kelayakan adalah minimal 100 kata per menit untuk setiap episode.
+- Tidak ada batas maksimum jumlah kata.
+- Jika sudah memenuhi batas minimum, naskah diterima berapa pun jumlah katanya.
+- Jangan memangkas cerita atau memadatkan episode hanya demi mengejar angka.
+- Utamakan cerita utuh, alami, berkualitas, dan tidak bertele-tele.
+- Hitung hanya kata yang benar-benar diucapkan.
 `
     : (() => {
         const seconds = getDuration(body.duration, 300);
-        const { targetWords, minimumWords, maximumWords } =
-          getNarrativeWordRange(seconds);
+        const minimumWords = Math.round((seconds / 60) * 100);
         return `
 DURASI NASKAH SATU VIDEO:
-Target durasi: ${seconds} detik (${(seconds / 60).toFixed(1)} menit).
-Target panjang naskah: sekitar ${targetWords} kata.
-Batas minimal wajib: ${minimumWords} kata.
-Rentang ideal: ${minimumWords}â€“${maximumWords} kata.
-Gunakan rentang fleksibel ANIMACUAN: 1 menit 100-130 kata, 2 menit 200-230 kata, 3 menit 300-330 kata, lalu setiap tambahan menit menambah 100 kata pada batas bawah dan atas.
-JANGAN membuat naskah pendek lalu mengandalkan jeda, gambar, atau musik untuk memenuhi durasi.
-Hitung hanya kata yang benar-benar diucapkan. Pastikan naskah mendekati target durasi.
+Durasi: ${seconds} detik (${(seconds / 60).toFixed(1)} menit).
+Batas minimum wajib: ${minimumWords} kata yang benar-benar diucapkan.
+Tidak ada batas maksimum. Jika jumlah kata sudah mencapai minimum, naskah diterima berapa pun panjangnya.
+Jangan memotong cerita hanya untuk mengejar jumlah kata. Utamakan cerita utuh, alami, berkualitas, dan tidak bertele-tele.
 `;
       })();
 
@@ -1104,7 +1102,7 @@ async function repairSingleVideoDuration(script, body) {
   const MAX_REPAIR_ATTEMPTS = 5;
   for (let attempt = 1; attempt <= MAX_REPAIR_ATTEMPTS; attempt++) {
     const isShort = bestWords < minimumWords;
-    const needed = isShort ? minimumWords - bestWords : bestWords - maximumWords;
+    const needed = minimumWords - bestWords;
     const prompt = `
 Kamu adalah penulis dan editor naskah voice-over profesional Bahasa Indonesia.
 
@@ -1124,7 +1122,7 @@ ATURAN KUALITAS:
 - Pertahankan hook kuat, perkembangan konflik, emosi, titik balik, klimaks, dan penutup.
 - Jangan mengarang konflik besar atau kejadian yang bertentangan dengan sumber.
 - Jangan mengulang paragraf, menambah basa-basi, atau memakai kalimat kosong demi jumlah kata.
-- Jangan merusak cerita hanya demi angka. Namun usahakan sungguh-sungguh memenuhi rentang total di atas.
+- Jangan merusak cerita hanya demi angka. Penuhi batas minimum tanpa membatasi panjang cerita.
 - Hanya keluarkan kata-kata yang benar-benar diucapkan narator.
 - Tanpa judul, label pembicara, nomor bagian, bab, scene, timestamp, arahan visual, musik, SFX, atau catatan produksi.
 - Keluarkan SELURUH naskah final, bukan ringkasan dan bukan potongan.
@@ -1326,7 +1324,7 @@ Keluarkan hanya JSON valid:
 Kamu adalah editor narasi profesional Bahasa Indonesia.
 Tugas: tulis SATU paragraf lanjutan singkat yang dapat langsung ditempel di akhir naskah episode berikut.
 JANGAN menulis ulang naskah. JANGAN mengulang kalimat atau informasi yang sudah ada.
-Tambahkan sekitar ${requestedWords} kata yang benar-benar diucapkan narator (minimal ${missingWords + 1}, maksimal ${roomWords} kata).
+Tambahkan sekurang-kurangnya ${missingWords + 1} kata yang benar-benar diucapkan narator. Tidak ada batas maksimum.
 Kembangkan reaksi, dialog, alasan, atau transisi yang sudah tersirat. Jangan membuat konflik besar atau mengubah alur, karakter, kronologi, maupun akhir episode.
 Keluarkan hanya JSON valid dengan properti "addition".
 
@@ -1367,7 +1365,7 @@ JSON:
     }
 
     console.log(
-      `[ANIMACUAN DURATION] Episode ${index + 1} diterima: ${words} kata; target ideal ${minimumWords}-${maximumWords}, batas toleransi ${acceptedMinimumWords}.`
+      `[ANIMACUAN DURATION] Episode ${index + 1} diterima: ${words} kata; batas minimum ${acceptedMinimumWords}; tanpa batas maksimum.`
     );
 
     repairedEpisodes.push({
