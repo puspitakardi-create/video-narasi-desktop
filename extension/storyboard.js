@@ -288,7 +288,10 @@ function storyboardBuildSceneIntent(scene) {
     visual_goal: "Terjemahkan hanya momen inti yang benar-benar dinyatakan atau tersirat langsung oleh narasi ini.",
     subject_and_action: "Identifikasi subjek, tindakan, lokasi, waktu, dan benda penting hanya dari narasi serta Character Guide. Jika tidak disebut, jangan mengarang.",
     emotional_read: "Sampaikan emosi melalui gestur, postur, jarak, benda, pencahayaan, dan komposisi; bukan melalui detail mata.",
-    continuity: "Adegan harus terasa sebagai bagian dari cerita dan mempertahankan kesinambungan karakter, properti, serta lokasi yang memang sudah ditetapkan."
+    continuity: "Pertahankan kesinambungan karakter, properti, lokasi, waktu, cuaca, arah cahaya, dan tata ruang dari scene sebelumnya. Perubahan hanya jika dinyatakan atau dibutuhkan jelas oleh kronologi naskah.",
+    time_and_atmosphere_lock: "Pertahankan siang/sore/senja/malam/dini hari, cuaca, kondisi langit, dan suasana pencahayaan antar-scene. Jangan mengubah waktu atau cuaca tanpa alasan naratif eksplisit.",
+    location_layout_lock: "Petakan dan pertahankan geografi lokasi indoor maupun outdoor: pintu, jendela, dinding, perabot, bangunan, jalan, halaman, pepohonan, dan posisi relatif objek. Jika masih di tempat yang sama, jangan mengubah layout atau background.",
+    wardrobe_lock: "Pakaian dan aksesori setiap karakter harus identik antar-scene: model dan warna jilbab/penutup kepala, baju, celana/rok, sandal, sepatu, serta aksesori. Perubahan hanya jika dinyatakan cerita."
   };
 }
 
@@ -308,6 +311,9 @@ function storyboardBuildCharacterLock(characterGuide, rules) {
       "mengganti atau mengarang identitas maupun jumlah karakter",
       "mengubah bentuk wajah, rambut, penutup kepala, pakaian, warna, proporsi, usia visual, atau ciri khas",
       "mengganti desain karakter antar-scene",
+      "mengubah warna atau model jilbab, penutup kepala, baju, celana, rok, sandal, sepatu, atau aksesori",
+      "mengubah waktu, cuaca, suasana hari, atau arah pencahayaan tanpa alasan naratif",
+      "mengubah tata ruang, posisi pintu/jendela/perabot, atau background selama lokasi tetap sama",
       "menambahkan aksesori atau properti pribadi yang tidak ada pada Character Guide"
     ]
   };
@@ -319,7 +325,8 @@ function storyboardBuildFaceAndExpressionLock(rules) {
     face_surface: "Area mata harus berupa permukaan polos, rata, utuh, dan menyatu dengan material wajah.",
     hard_rule: rules.faceRule,
     expression_method: rules.expression,
-    glasses_rule: "Jika Character Guide menetapkan kacamata, tampilkan hanya bingkai solid; area di belakang bingkai tetap kosong tanpa mata atau bentuk menyerupai mata.",
+    glasses_rule: "Kacamata diperbolehkan jika ditetapkan dalam Character Guide. Bagian dalam lensa wajib kosong dan hanya boleh putih, hitam, atau warna kulit wajah; tidak boleh ada mata, garis kelopak, titik, lingkaran, pantulan, highlight, atau bayangan menyerupai mata.",
+    closed_eyes_rule: "Mata terpejam tetap dilarang digambar; jangan membuat garis kelopak, lipatan, atau tanda mata apa pun. Area mata harus polos, rata, dan menyatu dengan wajah.",
     prohibited_visual_marks: [
       "bola mata, pupil, iris, sklera",
       "kelopak, bulu mata, rongga atau soket mata",
@@ -384,6 +391,7 @@ function storyboardCompileVisualScene(scene, source, characterGuide, visualStyle
   const sections = [
     "TUGAS: Buat satu frame storyboard vertikal 9:16 untuk satu momen inti scene. Frame harus terbaca jelas, sinematik, dan setia pada sumber.",
     "SUMBER CERITA:\n" + JSON.stringify(sceneIntent, null, 2),
+    "PROMPT MASTER INTERNAL — KUNCI VISUAL WAJIB, JANGAN DITAMPILKAN SEBAGAI TEKS UI:\nTanpa mata dalam bentuk apa pun, termasuk mata terpejam atau tanda menyerupai mata. Kacamata hanya boleh memiliki lensa kosong berwarna putih, hitam, atau warna kulit. Jaga pakaian dan aksesori identik. Pertahankan waktu, cuaca, suasana cahaya, serta pemetaan tata ruang indoor/outdoor pada lokasi yang sama.\n" + JSON.stringify(sceneIntent, null, 2),
     "REFERENSI KARAKTER TERKUNCI:\n" + JSON.stringify(characterLock, null, 2),
     "ATURAN WAJAH DAN AREA MATA — PRIORITAS MUTLAK:\n" + JSON.stringify(faceLock, null, 2),
     "KOMPOSISI VISUAL:\n" + JSON.stringify(composition, null, 2),
@@ -430,6 +438,9 @@ function storyboardCompileVisualScene(scene, source, characterGuide, visualStyle
       "Buat klip bergerak selama " + motion.duration_seconds + " detik.",
       "Terapkan gerakan sesuai medium gaya terpilih: " + motion.motion_style + ".",
       "Gerak kamera: " + motion.camera_motion + ".",
+      "Intensitas kamera: " + motion.camera_intensity + ".",
+      "Efek kamera dan optik: " + JSON.stringify(motion.camera_effects) + ".",
+      "Efek pencahayaan: " + motion.lighting_effects + ".",
       "Sudut dan perubahan angle kamera: " + motion.camera_angle + ".",
       "Lakukan perubahan angle yang jelas antar-scene; jangan mengulang framing yang sama terus-menerus. Pertahankan identitas karakter dan aturan visual tanpa mata.",
       "Lingkungan: " + motion.environment_motion + ".",
