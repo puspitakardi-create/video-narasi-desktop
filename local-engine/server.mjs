@@ -201,9 +201,7 @@ function getDuration(value, fallback = 180) {
 }
 
 // Rentang kata narasi ANIMACUAN:
-// Setiap menit penuh = 100-130 kata.
-// Contoh: 1 menit 100-130, 2 menit 200-230, 3 menit 300-330.
-// Untuk durasi pecahan, rentang dihitung proporsional.
+// Syarat minimum = 100 kata per menit. Tidak ada batas maksimum.
 function getNarrativeWordRange(seconds) {
   const minutes = Math.max(0, Number(seconds) || 0) / 60;
   const minimumWords = Math.round(minutes * 100);
@@ -1149,7 +1147,7 @@ Keluarkan hanya JSON valid:
       }
 
       console.log(
-        `[ANIMACUAN DURATION] Revisi utuh ${attempt}/${MAX_REPAIR_ATTEMPTS}: ${candidateWords} kata; rentang ${minimumWords}-${maximumWords}.`
+        `[ANIMACUAN DURATION] Revisi utuh ${attempt}/${MAX_REPAIR_ATTEMPTS}: ${candidateWords} kata; batas minimum ${minimumWords}; tanpa batas maksimum.`
       );
 
       if (candidateWords >= minimumWords) {
@@ -1169,7 +1167,7 @@ Keluarkan hanya JSON valid:
     // Jangan gagalkan proses dan jangan pernah menghapus naskah terbaik.
     // Catat selisih untuk diagnosis; tidak ada lagi error "Bagian 1".
     console.warn(
-      `[ANIMACUAN DURATION] Naskah utuh terbaik dipertahankan: ${bestWords} kata; rentang rekomendasi ${minimumWords}-${maximumWords}.`
+      `[ANIMACUAN DURATION] Naskah utuh terbaik dipertahankan: ${bestWords} kata; batas minimum ${minimumWords}; tanpa batas maksimum.`
     );
   } else {
     console.log(
@@ -1212,7 +1210,7 @@ async function repairSerialEpisodeDurations(episodes, body) {
 
     for (
       let attempt = 1;
-      (words < acceptedMinimumWords || false) && attempt <= MAX_REPAIR_ATTEMPTS;
+      words < acceptedMinimumWords && attempt <= MAX_REPAIR_ATTEMPTS;
       attempt++
     ) {
       const isShort = words < acceptedMinimumWords;
@@ -1247,7 +1245,6 @@ CARA MENGEMBANGKAN JIKA NASKAH TERLALU PENDEK:
 - Kembangkan ketegangan secara bertahap, bukan dengan kejadian baru yang mengubah plot.
 - Pertahankan ritme tutur yang enak dibacakan.
 - Jangan mengulang informasi, memakai kalimat berputar, atau menambahkan basa-basi.
-- Jangan mengulang informasi, memakai kalimat berputar, atau menambahkan basa-basi.
 - Jangan memotong cerita yang sudah memenuhi batas minimum hanya demi jumlah kata.
 
 ATURAN KONTINUITAS:
@@ -1260,7 +1257,7 @@ FORMAT NASKAH:
 - Hanya kata-kata yang benar-benar diucapkan narator.
 - DILARANG menulis judul scene, nomor scene, timestamp, arahan visual, musik, SFX, label pembicara, atau catatan produksi.
 - Keluarkan seluruh naskah episode, bukan ringkasan atau potongan tambahan.
-- Hitung ulang kata sebelum mengirim. Pastikan hasil memenuhi rentang wajib.
+- Hitung ulang kata sebelum mengirim. Pastikan hasil memenuhi batas minimum.
 
 JUDUL EPISODE:
 ${title}
@@ -1299,7 +1296,7 @@ Keluarkan hanya JSON valid:
       const candidateDistance = Math.abs(targetWords - candidateWords);
       if (
         (candidateDistance < currentDistance && candidateWords > 0) ||
-        (candidateWords >= minimumWords && true)
+        candidateWords >= minimumWords
       ) {
         script = candidate;
         words = candidateWords;
