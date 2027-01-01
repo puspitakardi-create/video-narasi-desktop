@@ -173,7 +173,8 @@ function storyboardBuildMotionProfile(scene, visualStyle) {
   const duration = Math.max(2, Math.min(8, Number(scene.durationSeconds) || 8));
   const styleText = [visualStyle && visualStyle.name, visualStyle && visualStyle.family, visualStyle && visualStyle.prompt].filter(Boolean).join(' ').toLowerCase();
   const narration = String(scene.narration || '').toLowerCase();
-  let styleMotion = 'gerak sinematik natural yang lembut, stabil, dan sesuai medium visual';
+  const sceneCycle = Math.max(0, (Number(scene.sceneNumber) || 1) - 1);
+  let styleMotion = 'gerak sinematik natural, responsif terhadap emosi, stabil saat perlu, dan tidak mengubah desain visual';
   if (['watercolor','cat air','painter','oil paint','lukisan'].some(x => styleText.includes(x))) styleMotion = 'gerak painterly halus; tekstur dan cahaya bergerak lembut tanpa mengubah bentuk ilustrasi';
   else if (['clay','plastisin','stop-motion','toy','mainan','balok'].some(x => styleText.includes(x))) styleMotion = 'animasi stop-motion bertahap dengan gerak kecil; pertahankan bentuk dan material karakter';
   else if (['pixel','8-bit','retro game'].some(x => styleText.includes(x))) styleMotion = 'animasi pixel-art terbatas; pertahankan grid, palet, dan bentuk pixel';
@@ -183,40 +184,86 @@ function storyboardBuildMotionProfile(scene, visualStyle) {
   else if (['anime','manga','manhwa','komik'].some(x => styleText.includes(x))) styleMotion = 'gerak ilustrasi anime/komik terkontrol; gerak kecil rambut, pakaian, gestur, dan latar jika relevan';
   else if (['photo','fotografi','realistic','realistis','dokumenter','film'].some(x => styleText.includes(x))) styleMotion = 'gerak kamera dan lingkungan realistis seperti footage dokumenter';
   else if (['stickman','doodle','flat','infografis'].some(x => styleText.includes(x))) styleMotion = 'gerak grafis sederhana dan terbaca; hindari perubahan desain';
-  const sceneCycle = (Math.max(1, Number(scene.sceneNumber) || 1) - 1);
-  const cameras = [
-    'quick controlled push-in 10–15% menuju fokus utama, lalu berhenti stabil; selesaikan gerak kamera dalam sekitar 60% durasi',
-    'short decisive pan horizontal 8–12% mengikuti fokus adegan, lalu hold; jangan melakukan pan lambat sepanjang klip',
-    'brief dolly-out 10–15% untuk membuka konteks, kemudian settle dengan stabil',
-    'quick tilt pendek dari detail foreground menuju subjek utama, lalu hold; hindari gerakan berlarut',
-    'short lateral tracking move dengan parallax foreground-background yang jelas tetapi terkendali',
-    'quick diagonal drift menuju titik fokus, lalu berhenti; tanpa zoom berulang'
-  ];
+
+  const has = words => words.some(word => narration.includes(word));
+  const horror = has(['horor','horror','mencekam','menyeramkan','ketakutan','ketakutan','sosok','bayangan','gelap','teror','menghantui','misterius','sunyi','langkah di belakang','pintu terbuka sendiri']);
+  const shock = has(['terkejut','tersentak','tiba-tiba','mendadak','menjerit','mengejutkan','muncul dari','jatuh','terbentur']);
+  const emotional = has(['menangis','sedih','kecewa','kehilangan','rindu','menyesal','hancur','memeluk','perpisahan','terharu']);
+  const action = has(['berlari','mengejar','berkelahi','bertarung','memukul','mendorong','melarikan diri','menyerbu','berlari']);
+  const mystery = has(['rahasia','misteri','menyembunyikan','mencurigakan','siapa','jejak','petunjuk','mencari tahu']);
   const angles = [
-    'eye-level three-quarter angle, framing medium',
-    'slightly low-angle three-quarter view untuk memberi kesan kuat',
-    'slightly high-angle view untuk memperlihatkan konteks ruang',
-    'over-the-shoulder angle bila ada dua subjek atau interaksi',
-    'side-profile angle untuk menonjolkan gestur dan siluet',
-    'top-down atau high-angle detail shot hanya bila adegan berpusat pada objek/meja',
-    'wide establishing angle untuk memperjelas lokasi'
+    'medium three-quarter angle dari sisi kiri subjek',
+    'slightly low-angle untuk memberi bobot dramatis',
+    'slightly high-angle untuk menunjukkan posisi dan konteks ruang',
+    'over-the-shoulder jika terdapat interaksi dua subjek',
+    'side-profile untuk menonjolkan gestur dan siluet',
+    'wide establishing shot untuk memperjelas geografi lokasi',
+    'close-up detail tangan atau objek penting bila relevan',
+    'foreground-obstructed angle untuk kedalaman dan rasa mengintip'
   ];
-  const camera = cameras[sceneCycle % cameras.length];
-  const cameraAngle = angles[sceneCycle % angles.length];
-  let environment = 'beri satu gerak lingkungan kecil yang sudah didukung latar, seperti cahaya lembut, bayangan bergeser, debu, atau dedaunan; jangan menambah elemen baru';
-  if (['hujan','gerimis','badai'].some(x => narration.includes(x))) environment = 'jika hujan terlihat atau disebut, tetes hujan bergerak alami dan pantulan air bergetar halus';
-  else if (['angin','bertiup','daun','pohon'].some(x => narration.includes(x))) environment = 'jika sesuai latar, daun dan kain bergerak pelan tertiup angin';
-  else if (['sungai','air','laut','ombak','danau'].some(x => narration.includes(x))) environment = 'jika air ada dalam adegan, permukaan air dan pantulannya bergerak lembut';
-  else if (['asap','api','lilin','lampu'].some(x => narration.includes(x))) environment = 'jika sumber cahaya, api, atau asap ada, nyala dan asap bergerak halus';
-  let subject = 'jangan memaksa karakter bergerak jika tidak didukung narasi; bila hadir, gunakan gerak mikro kepala, bahu, tangan, atau kain tanpa mengubah identitas dan tanpa detail mata';
-  if (['berjalan','melangkah','pergi','berlari'].some(x => narration.includes(x))) subject = 'jika tokoh melakukan perjalanan, tampilkan langkah atau pergeseran tubuh singkat sesuai narasi';
-  else if (['mengambil','memegang','meletakkan','membuka','menutup','menunjuk'].some(x => narration.includes(x))) subject = 'jika tindakan objek disebut, gerakkan tangan dan objek hanya sesuai tindakan dalam narasi';
-  else if (['menangis','sedih','kecewa','takut','marah','tersenyum','tertawa'].some(x => narration.includes(x))) subject = 'jika emosi disebut, tunjukkan melalui mulut, alis, bahu, tangan, dan bahasa tubuh; area mata tetap polos';
-  let pacing = 'satu gerak kamera tegas dan terkontrol; mulai segera, capai perpindahan utama dalam 60–70% durasi, lalu tahan stabil';
-  if (duration <= 2.5) pacing = 'satu gerak kamera singkat dan terbaca; hindari pan/zoom lambat atau gerak berulang, selesaikan sebelum akhir klip lalu hold';
-  else if (duration <= 4) pacing = 'satu gerak kamera utama yang cepat dan terukur, selesai dalam sekitar dua pertiga durasi, lalu hold';
-  else pacing = 'satu gerak kamera utama yang tegas ditambah maksimal satu gerak pendukung singkat; jangan terus bergerak sepanjang klip';
-  return { duration_seconds: Number(duration.toFixed(2)), motion_style: styleMotion, camera_motion: camera, camera_angle: cameraAngle, environment_motion: environment, character_or_object_motion: subject, motion_pacing: pacing, continuity: 'gerakan kamera dimulai segera, selesai sebelum akhir klip, lalu stabil; pertahankan komposisi, karakter, pakaian, warna, proporsi, dan properti; tanpa morphing, flicker, atau jitter', safety_lock: 'tidak ada mata atau tanda menyerupai mata; jangan menambah karakter, objek penting, lokasi, atau aksi yang tidak didukung naskah' };
+  let camera = [
+    'decisive push-in 10–15% menuju fokus adegan, kemudian settle',
+    'short lateral tracking dengan parallax foreground-background',
+    'controlled pan 8–12% mengikuti subjek, kemudian hold',
+    'brief dolly-out untuk membuka konteks ruang',
+    'short tilt dari detail foreground menuju subjek',
+    'diagonal camera drift menuju titik fokus lalu berhenti'
+  ][sceneCycle % 6];
+  let effects = ['natural motion blur sangat ringan hanya saat gerakan cepat', 'depth separation/parallax lembut bila didukung renderer'];
+  let lighting = 'pertahankan exposure dan arah cahaya; gunakan perubahan cahaya hanya jika didukung lokasi dan naskah';
+  let intensity = 'moderate';
+
+  if (horror || mystery) {
+    intensity = horror ? 'high, controlled' : 'medium-high';
+    camera = horror
+      ? ['handheld shake kuat tetapi terkontrol dengan micro-jitter pendek dan dutch angle 5–9 derajat','slow ominous push-in disusul short snap-in ketika ancaman terungkap','nervous handheld drift, brief whip-pan ke sumber suara, lalu hold tegang','low-angle creeping dolly-in dengan framing sedikit tidak seimbang'][sceneCycle % 4]
+      : ['slow investigative push-in dengan rack-focus ke petunjuk','subtle lateral drift dan foreground parallax untuk rasa mengintai','measured pan melewati detail lingkungan lalu berhenti pada petunjuk'][sceneCycle % 3];
+    effects = horror
+      ? ['controlled camera shake burst, bukan getaran konstan','micro-jitter pada momen ancaman','brief motion blur saat whip-pan atau snap movement','subtle vignette dan selective focus falloff','short exposure flicker atau bayangan bergerak hanya jika ada sumber cahaya yang masuk akal']
+      : ['rack focus atau simulasi perubahan fokus pada petunjuk','subtle vignette','selective motion blur hanya saat perpindahan kamera'];
+    lighting = horror
+      ? 'nuansa cahaya tegang: falloff lebih dalam, bayangan bergerak atau flicker singkat dari sumber lampu yang memang ada; jangan mengubah waktu atau menambah sumber cahaya yang tidak masuk akal'
+      : 'permainan cahaya-bayangan dan fokus selektif untuk mengarahkan perhatian tanpa mengubah kondisi waktu';
+  } else if (shock) {
+    intensity = 'high, momentary';
+    camera = 'rapid snap-zoom atau fast push-in tepat pada momen kejutan, berhenti mendadak dan stabil';
+    effects = ['brief directional motion blur saat snap movement','short focus snap atau exposure pulse yang sangat singkat','hindari flash berulang dan jangan menutupi subjek'];
+    lighting = 'perubahan exposure singkat hanya bila ada pemicu visual yang jelas dalam adegan';
+  } else if (emotional) {
+    intensity = 'low, intimate';
+    camera = ['slow intimate push-in ke gestur atau objek bermakna','gentle dolly-in dengan sedikit lateral drift','static close framing dengan breathing-like camera drift yang sangat halus'][sceneCycle % 3];
+    effects = ['soft focus sangat ringan di latar, subjek utama tetap terbaca','depth of field lembut bila didukung renderer','tanpa shake atau blur yang mengaburkan ekspresi tubuh'];
+    lighting = 'pencahayaan lembut dan stabil, menjaga suasana waktu serta arah cahaya yang telah ditetapkan';
+  } else if (action) {
+    intensity = 'high, directional';
+    camera = ['tracking shot mengikuti arah gerak subjek','short handheld pursuit dengan shake terkontrol','fast lateral pan mengikuti aksi lalu settle','brief speed-ramp feel pada gerak kamera bila didukung renderer'][sceneCycle % 4];
+    effects = ['directional motion blur hanya saat gerak cepat','controlled camera shake pada benturan atau perubahan arah','hindari blur pada pose akhir agar aksi tetap terbaca'];
+  }
+
+  const anglesChosen = angles[sceneCycle % angles.length];
+  let environment = 'beri gerak lingkungan kecil yang sudah didukung latar; jangan menambah objek, cuaca, atau sumber cahaya baru';
+  if (has(['hujan','gerimis','badai'])) environment = 'tetes hujan dan pantulan air bergerak alami hanya jika hujan memang ada dalam adegan';
+  else if (has(['angin','bertiup','daun','pohon'])) environment = 'daun dan kain bergerak pelan sesuai arah angin yang konsisten';
+  else if (has(['sungai','air','laut','ombak','danau'])) environment = 'permukaan air dan pantulan bergerak lembut sesuai kondisi tempat';
+  else if (has(['asap','api','lilin','lampu'])) environment = 'nyala lampu/api dan asap bergerak halus tanpa mengubah sumber cahaya atau waktu';
+  let subject = 'jangan memaksa karakter bergerak; gunakan gerak mikro kepala, bahu, tangan, atau kain hanya jika sesuai narasi';
+  if (has(['berjalan','melangkah','pergi','berlari','mengejar'])) subject = 'tampilkan perpindahan tubuh dan langkah sesuai arah gerak yang konsisten';
+  else if (has(['mengambil','memegang','meletakkan','membuka','menutup','menunjuk'])) subject = 'gerakkan tangan dan objek hanya sesuai tindakan yang disebutkan';
+  else if (has(['menangis','sedih','kecewa','takut','marah','tersenyum','tertawa'])) subject = 'sampaikan emosi melalui mulut, alis bila desain mengizinkan, bahu, tangan, dan postur; area mata tetap polos';
+
+  const pacing = duration <= 2.5
+    ? 'satu gerak kamera yang cepat dan jelas; efek intens hanya berupa burst singkat, lalu hold agar frame terbaca'
+    : duration <= 4
+      ? 'satu gerak utama dan paling banyak satu aksen kamera singkat; jangan bergerak terus-menerus'
+      : 'kombinasikan satu gerak utama dengan satu aksen pendukung yang relevan; beri jeda stabil untuk membaca emosi dan aksi';
+  const continuity = 'pertahankan identitas dan proporsi karakter, pakaian serta aksesori, geografi lokasi, waktu, cuaca, arah cahaya, dan posisi relatif properti; tidak ada morphing, perubahan kostum, perpindahan latar, atau perubahan siang-malam tanpa alasan naratif';
+  return {
+    duration_seconds: Number(duration.toFixed(2)), motion_style: styleMotion,
+    camera_motion: camera, camera_angle: anglesChosen, camera_intensity: intensity,
+    camera_effects: effects, lighting_effects: lighting,
+    environment_motion: environment, character_or_object_motion: subject,
+    motion_pacing: pacing, continuity, safety_lock: 'tidak ada mata atau tanda menyerupai mata, termasuk mata terpejam; jangan menambah karakter, objek penting, lokasi, atau aksi yang tidak didukung naskah'
+  };
 }
 function storyboardGetVisualRules() {
   const rules = window.__animacuanStyleLibrary?.globalVisualRules;
