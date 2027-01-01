@@ -2065,6 +2065,13 @@ Untuk setiap karakter jelaskan:
 Pertahankan detail karakter yang sudah ditentukan pengguna.
 Jangan mengubah nama, hubungan, pakaian, atau ciri yang sudah dikunci.
 Berikan dokumen lengkap dalam bahasa Indonesia tanpa pengantar.
+
+ATURAN VISUAL KERAS INTERNAL — WAJIB MASUK KE CHARACTER GUIDE DAN PROMPT MASTER, JANGAN DITAMPILKAN SEBAGAI PANEL ATAU CATATAN UI:
+- Tidak boleh ada mata, pupil, iris, sklera, garis mata, titik, lingkaran, atau bentuk yang menyerupai mata. Mata terpejam pun harus tetap berupa area wajah polos tanpa garis kelopak.
+- Kacamata diperbolehkan; bagian dalam lensa harus kosong dan hanya berwarna putih, hitam, atau sesuai warna kulit wajah. Tidak boleh ada mata, pantulan, highlight, atau bayangan menyerupai mata.
+- Kunci pakaian dan aksesori secara spesifik dan konsisten: warna/model jilbab, penutup kepala, baju, celana/rok, sandal, sepatu, dan aksesori.
+- Kunci kesinambungan waktu dan suasana siang/sore/senja/malam/dini hari, cuaca, langit, dan pencahayaan antar-scene. Perubahan hanya jika didukung naskah.
+- Petakan tata ruang indoor dan outdoor, termasuk pintu, jendela, perabot, bangunan, jalan, halaman, dan posisi relatif elemen latar. Jika lokasi sama, background dan layout wajib tetap sama.
 `;
   }
 
