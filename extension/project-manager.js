@@ -9,6 +9,7 @@
   let activeProject = null;
   let saving = false;
   let saveQueued = false;
+  let saveInFlight = null;
   let restoring = false;
   let saveTimer = null;
   let stageScrollTimer = null;
@@ -65,6 +66,8 @@
       #projectWorkspaceBar .pm-workspace-title{min-width:0;flex:1;font-size:12px;font-weight:800;color:#f3d69a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #projectWorkspaceBar button{padding:7px 9px;font-size:10px;white-space:nowrap}
       #projectWorkspaceBar .pm-save-state{font-size:10px;color:#9eb2c9;white-space:nowrap}
+      #projectWorkspaceBar #pmSaveProject{background:#d5ad61;color:#182338;border-color:#e3c27e}
+      #projectWorkspaceBar #pmSaveProject:disabled{opacity:.65;cursor:wait}
       @media(max-width:360px){#projectHome .pm-actions{grid-template-columns:1fr}#projectWorkspaceBar{flex-wrap:wrap}}
     `;
     document.head.appendChild(style);
@@ -217,6 +220,7 @@
     bar.id = 'projectWorkspaceBar';
     bar.innerHTML = `
       <div class="pm-workspace-actions">
+        <button id="pmSaveProject" type="button">SIMPAN PROJECT</button>
         <button id="pmBackToTop" type="button">↑ KEMBALI KE ATAS</button>
         <button id="pmBackHome" type="button">← BERANDA</button>
         <button id="pmMarkComplete" type="button">TANDAI SELESAI</button>
@@ -228,8 +232,28 @@
     `;
     const main = $pm('#workspaceMain') || document.querySelector('main');
     main?.insertBefore(bar, main.firstChild);
+    $pm('#pmSaveProject').addEventListener('click', async () => {
+      const button = $pm('#pmSaveProject');
+      if (!button || button.disabled || !activeProject) return;
+      const original = button.textContent;
+      button.disabled = true;
+      button.textContent = 'MENYIMPAN...';
+      try {
+        await saveNow({ strict: true });
+        button.textContent = 'TERSIMPAN ✓';
+        const state = $pm('#pmSaveState');
+        if (state) { state.textContent = 'Tersimpan'; state.title = 'Semua progres project berhasil disimpan.'; }
+      } catch (error) {
+        button.textContent = 'GAGAL SIMPAN';
+        showStatus('Project belum tersimpan: ' + error.message, true);
+      } finally {
+        setTimeout(() => { if (button.isConnected) button.textContent = original; }, 1800);
+        button.disabled = false;
+      }
+    });
     $pm('#pmBackHome').addEventListener('click', async () => {
-      await saveNow();
+      try { await saveNow({ strict: true }); }
+      catch (error) { showStatus('Tidak kembali ke beranda karena penyimpanan gagal: ' + error.message, true); return; }
       activeProject = null;
       localStorage.removeItem(ACTIVE_KEY);
       showHome();
@@ -293,7 +317,9 @@
         key.startsWith('animacuan_storyboard_v2_') ||
         key === 'animacuan_master_voice_profile_v1' ||
         key === 'animacuan_narration_style_id' || key === 'animacuan_selected_ai_provider' ||
-        key === 'animacuan_audio_plan_v1'
+        key === 'animacuan_audio_plan_v1' ||
+        key === 'animacuan_storyboard_master_prompt_v1' ||
+        key === 'animacuan_applied_character_guide_v1'
       )) saved[key] = localStorage.getItem(key);
     }
     return saved;
@@ -436,7 +462,8 @@
     return {
       version:1,
       savedAt:new Date().toISOString(),
-      currentStage:activeProject?.currentStage || 'idea',
+      currentStage:activeProject?.currentStage || 'aiProviderSection',
+      scrollPosition:Math.max(0, Math.round(window.scrollY || document.documentElement.scrollTop || 0)),
       controls:captureControls(),
       appState:getAppState(),
       localStorage:captureLocalStorage(),
@@ -444,33 +471,57 @@
     };
   }
 
-  async function saveNow() {
-    if (!activeProject || restoring) return;
-    if (saving) { saveQueued = true; return; }
+  async function saveNow(options = {}) {
+    if (!activeProject || restoring) return false;
+    if (saveInFlight) {
+      saveQueued = true;
+      const pending = saveInFlight;
+      try { return await pending; }
+      catch (error) { if (options.strict) throw error; return false; }
+    }
+
     saving = true;
     const state = $pm('#pmSaveState');
     if (state) state.textContent = 'Menyimpan...';
+    const operation = (async () => {
+      let saved = false;
+      do {
+        saveQueued = false;
+        const projectId = activeProject?.id;
+        if (!projectId) return false;
+        const snapshot = await captureSnapshot();
+        const meta = {
+          title: activeProject.title,
+          videoType: activeProject.videoType || 'Belum dipilih',
+          status: activeProject.status || 'in_progress',
+          currentStage: activeProject.currentStage || 'aiProviderSection',
+          snapshot
+        };
+        const result = await api('/projects/' + encodeURIComponent(projectId), {
+          method:'PUT', body:JSON.stringify({ project:meta })
+        });
+        if (activeProject?.id !== projectId) return false;
+        activeProject = { ...activeProject, ...result.project };
+        lastSaveError = '';
+        saved = true;
+      } while (saveQueued && activeProject && !restoring);
+      return saved;
+    })();
+    saveInFlight = operation;
+
     try {
-      const snapshot = await captureSnapshot();
-      const meta = {
-        title: activeProject.title,
-        videoType: activeProject.videoType || 'Belum dipilih',
-        status: activeProject.status || 'in_progress',
-        currentStage: activeProject.currentStage || 'idea',
-        snapshot
-      };
-      const result = await api('/projects/' + activeProject.id, {
-        method:'PUT', body:JSON.stringify({ project:meta })
-      });
-      activeProject = { ...activeProject, ...result.project };
-      lastSaveError = '';
-      if (state) state.textContent = 'Tersimpan';
+      const result = await operation;
+      if (state) { state.textContent = result ? 'Tersimpan' : 'Belum tersimpan'; state.title = ''; }
+      return result;
     } catch (error) {
-      lastSaveError = error.message;
-      if (state) { state.textContent = 'Gagal simpan'; state.title = error.message; }
-      console.error('[ANIMACUAN PROJECT] Autosave gagal:',error);
+      lastSaveError = error.message || String(error);
+      if (state) { state.textContent = 'Gagal simpan'; state.title = lastSaveError; }
+      console.error('[VND PROJECT] Penyimpanan gagal:', error);
+      if (options.strict) throw error;
+      return false;
     } finally {
       saving = false;
+      if (saveInFlight === operation) saveInFlight = null;
       updateWorkspaceBar();
       if (saveQueued && activeProject && !restoring) {
         saveQueued = false;
@@ -550,6 +601,9 @@
     }
     keys.forEach(key=>localStorage.removeItem(key));
     localStorage.removeItem('animacuan_audio_plan_v1');
+    localStorage.removeItem('animacuan_storyboard_master_prompt_v1');
+    localStorage.removeItem('animacuan_applied_character_guide_v1');
+    window.__animacuanAppliedCharacterGuide = '';
   }
 
   function restoreControls(controls) {
@@ -631,7 +685,7 @@
     const assets=snapshot?.assets||{};
     // Snapshot lama atau autosave yang belum memuat daftar gambar tidak boleh
     // mengosongkan IndexedDB. Pulihkan hanya jika seluruh manifest berhasil.
-    if (Array.isArray(assets.storyboardImages) && assets.storyboardImages.length > 0) {
+    if (Array.isArray(assets.storyboardImages)) {
       const images=[];
       let complete=true;
       for(const item of assets.storyboardImages){
@@ -726,6 +780,7 @@
       clearProjectLocalStorage();
       if (!snapshot || (!snapshot.controls && !snapshot.appState && !snapshot.localStorage)) await resetWorkspaceForEmptyProject();
       for(const [key,value] of Object.entries(snapshot.localStorage||{})) localStorage.setItem(key,value);
+      window.__animacuanAppliedCharacterGuide = localStorage.getItem('animacuan_applied_character_guide_v1') || '';
       restoreAppState(snapshot.appState||{});
       try { if (typeof renderMasterVoiceProfile === 'function') renderMasterVoiceProfile(); } catch {}
       restoreControls(snapshot.controls||{});
@@ -773,12 +828,15 @@
         }, 80);
       } else {
         const stage=activeProject.currentStage;
-        if(stage){
-          setTimeout(()=>{
+        const savedScroll = Number(result.snapshot?.scrollPosition);
+        setTimeout(()=>{
+          if (Number.isFinite(savedScroll) && savedScroll > 0) {
+            window.scrollTo({ top: savedScroll, behavior: 'instant' });
+          } else if (stage) {
             const target=$pm('#'+CSS.escape(stage));
             if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
-          },250);
-        }
+          }
+        },350);
       }
       bindAutosave();
       showStatus('Project berhasil dibuka. Data sebelumnya dipulihkan tanpa menjalankan ulang AI.');
@@ -811,9 +869,15 @@
       if (!restoring) scheduleSave();
     });
     const pending=localStorage.getItem(OPEN_AFTER_RELOAD_KEY);
-    if(pending){
+    const lastActive=localStorage.getItem(ACTIVE_KEY);
+    const resumeId=pending || lastActive;
+    if(resumeId){
       localStorage.removeItem(OPEN_AFTER_RELOAD_KEY);
-      await openProject(pending);
+      await openProject(resumeId);
+      if(!activeProject) {
+        localStorage.removeItem(ACTIVE_KEY);
+        showHome();
+      }
     }else{
       showHome();
     }
