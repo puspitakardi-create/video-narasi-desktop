@@ -55,11 +55,78 @@ function coverRect(iw, ih, w, h) {
 }
 function drawScene(ctx, bitmap, scene, progress, index, W, H) {
   const { w, h } = coverRect(bitmap.width, bitmap.height, W, H);
-  const ease = progress * progress * (3 - 2 * progress);
-  const mode = index % 4;
-  const zoom = mode === 1 ? 1.08 - .08 * ease : mode === 0 ? 1 + .08 * ease : 1.06;
-  const pan = mode === 2 ? -.025 + .05 * ease : mode === 3 ? .025 - .05 * ease : 0;
-  ctx.drawImage(bitmap, (W - w * zoom) / 2 + pan * W, (H - h * zoom) / 2, w * zoom, h * zoom);
+  const p = clamp(progress, 0, 1);
+  const ease = p * p * (3 - 2 * p);
+  const narration = String(scene?.narration || '').toLowerCase();
+  const motion = scene?.promptJson?.motion_storytelling || scene?.motion_storytelling || {};
+  const cameraText = String(motion.camera_motion || '').toLowerCase();
+  const horror = /horor|horror|mencekam|menyeramkan|ketakutan|teror|bayangan|menghantui|misteri/.test(narration);
+  const shock = /terkejut|tersentak|tiba.tiba|mendadak|menjerit|muncul dari/.test(narration);
+  const emotional = /menangis|sedih|kecewa|kehilangan|rindu|menyesal|memeluk|perpisahan|terharu/.test(narration);
+  const action = /berlari|mengejar|berkelahi|bertarung|memukul|mendorong|melarikan diri|menyerbu/.test(narration);
+  const mode = index % 6;
+  let zoom = 1 + (mode % 2 ? 0.075 * (1 - ease) : 0.075 * ease);
+  let panX = mode === 2 ? (-0.035 + 0.07 * ease) * W : mode === 3 ? (0.035 - 0.07 * ease) * W : 0;
+  let panY = mode === 4 ? (-0.025 + 0.05 * ease) * H : 0;
+  let rotation = 0;
+  let shakeX = 0, shakeY = 0;
+  let blur = 0;
+
+  if (emotional) {
+    zoom = 1 + 0.045 * ease;
+    panX = Math.sin(p * Math.PI) * W * 0.006;
+  } else if (action) {
+    zoom = 1.045 + 0.045 * ease;
+    panX += Math.sin(p * Math.PI * 2) * W * 0.012;
+    shakeX = Math.sin(p * 52) * 2.2;
+    shakeY = Math.cos(p * 47) * 1.8;
+    blur = Math.max(0, Math.sin(p * Math.PI * 4)) * 1.1;
+  } else if (horror) {
+    zoom = 1.055 + 0.055 * ease;
+    rotation = Math.sin(p * Math.PI) * 0.018;
+    const burst = Math.pow(Math.max(0, Math.sin(p * Math.PI * 7)), 8);
+    shakeX = Math.sin(p * 95) * (2.5 + burst * 10);
+    shakeY = Math.cos(p * 83) * (2 + burst * 8);
+    panX += Math.sin(p * Math.PI * 2.4) * W * 0.009;
+    blur = burst * 2.2;
+  } else if (shock) {
+    const snap = p < 0.42 ? 0 : 1 - Math.exp(-(p - 0.42) * 24);
+    zoom = 1.02 + 0.13 * snap;
+    shakeX = p > 0.42 && p < 0.56 ? Math.sin(p * 125) * 5 : 0;
+    blur = p > 0.42 && p < 0.52 ? 2.4 * (1 - (p - 0.42) / 0.1) : 0;
+  } else if (cameraText.includes('dolly-out')) {
+    zoom = 1.12 - 0.09 * ease;
+  } else if (cameraText.includes('pan') || cameraText.includes('tracking')) {
+    panX += (index % 2 ? -1 : 1) * W * 0.035 * ease;
+  } else if (cameraText.includes('tilt')) {
+    panY += H * 0.025 * ease;
+  }
+
+  // Aksen gerak singkat pada momen intens; bukan getaran konstan.
+  const time = p * 2 * Math.PI;
+  ctx.save();
+  ctx.translate(W / 2 + shakeX, H / 2 + shakeY);
+  ctx.rotate(rotation);
+  ctx.translate(-W / 2, -H / 2);
+  if ('filter' in ctx && blur > 0.05) ctx.filter = `blur(${Math.min(3, blur).toFixed(2)}px)`;
+  ctx.drawImage(bitmap, (W - w * zoom) / 2 + panX, (H - h * zoom) / 2 + panY, w * zoom, h * zoom);
+  if ('filter' in ctx) ctx.filter = 'none';
+
+  if (horror || shock) {
+    const vignette = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.18, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)');
+    vignette.addColorStop(1, `rgba(0,0,0,${horror ? 0.34 : 0.18})`);
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (horror && /lampu|lilin|api|senter|kilat|petir/.test(narration)) {
+    const flicker = Math.max(0, Math.sin(p * 41 + index) - 0.72) * 0.16;
+    if (flicker > 0.01) {
+      ctx.fillStyle = `rgba(255,238,190,${flicker.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+  ctx.restore();
 }
 function drawSubtitle(ctx, cue, style, W, H, t) {
   if (!style.subtitleEnabled || !cue) return;

@@ -1,0 +1,40 @@
+name: Validate minimum-script visual camera patch
+
+on:
+  push:
+    branches:
+      - patch/minimum-script-visual-camera-v1
+    paths:
+      - 'app/**'
+      - 'extension/**'
+      - 'local-engine/**'
+      - 'PATCH-MINIMUM-VISUAL-CAMERA.ps1'
+      - '.github/workflows/validate-vnd-patch.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'extension/**'
+      - 'local-engine/**'
+      - 'PATCH-MINIMUM-VISUAL-CAMERA.ps1'
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = Get-ChildItem app, extension, local-engine -Recurse -File -Include *.js, *.mjs, *.cjs
+          foreach ($file in $files) {
+            Write-Host "Checking $($file.FullName)"
+            node --check $file.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $($file.FullName)" }
+          }
+          Write-Host "All JavaScript files passed syntax validation."
