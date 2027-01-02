@@ -9,6 +9,7 @@ let storyboardCanvasCancel = false;
 let storyboardCanvasActive = null;
 const STORYBOARD_IMAGE_DB = "animacuan_storyboard_images_v1";
 const STORYBOARD_MASTER_PROMPT_KEY = "animacuan_storyboard_master_prompt_v1";
+const STORYBOARD_CHARACTER_GUIDE_KEY = "animacuan_applied_character_guide_v1";
 let storyboardImportedAudioBlob = null;
 let storyboardImportedAudioUrl = "";
 let storyboardAudioBlobRef = null;
@@ -815,9 +816,44 @@ function storyboardInitializeMasterPrompt() {
   editor.addEventListener("input", () => {
     try {
       localStorage.setItem(STORYBOARD_MASTER_PROMPT_KEY, editor.value);
-      setStatus($("#sceneStatus"), "Master Prompt tersimpan otomatis.");
+      setStatus($("#sceneStatus"), "Perubahan Master Prompt tersimpan otomatis. Tekan TERAPKAN untuk mengonfirmasi acuan yang akan dipakai.");
     } catch (error) {
       setStatus($("#sceneStatus"), "Master Prompt tidak dapat disimpan: " + error.message);
+    }
+  });
+  $("#applyStoryboardMasterPromptButton")?.addEventListener("click", () => {
+    try {
+      localStorage.setItem(STORYBOARD_MASTER_PROMPT_KEY, editor.value);
+      window.dispatchEvent(new CustomEvent("animacuan:master-prompt-applied", { detail: { length: editor.value.length } }));
+      setStatus($("#sceneStatus"), editor.value.trim()
+        ? "Master Prompt berhasil diterapkan. Generate berikutnya akan menggunakan arahan ini."
+        : "Master Prompt kosong. Generate akan menggunakan acuan visual bawaan.");
+    } catch (error) {
+      setStatus($("#sceneStatus"), "Master Prompt gagal diterapkan: " + error.message);
+    }
+  });
+}
+
+function storyboardInitializeCharacterApply() {
+  const button = $("#applyCharacterGuideButton");
+  const editor = $("#characterGuide");
+  if (!button || !editor) return;
+  try { window.__animacuanAppliedCharacterGuide = localStorage.getItem(STORYBOARD_CHARACTER_GUIDE_KEY) || ""; }
+  catch {}
+  button.addEventListener("click", () => {
+    const guide = String(editor.value || "").trim().slice(0, 30000);
+    if (!guide) {
+      setStatus($("#storyBibleStatus"), "Detail Karakter masih kosong. Lengkapi terlebih dahulu sebelum diterapkan.");
+      editor.focus();
+      return;
+    }
+    try {
+      localStorage.setItem(STORYBOARD_CHARACTER_GUIDE_KEY, guide);
+      window.__animacuanAppliedCharacterGuide = guide;
+      window.dispatchEvent(new CustomEvent("animacuan:character-guide-applied", { detail: { length: guide.length } }));
+      setStatus($("#storyBibleStatus"), "Detail Karakter berhasil diterapkan dan akan menjadi acuan storyboard.");
+    } catch (error) {
+      setStatus($("#storyBibleStatus"), "Detail Karakter gagal diterapkan: " + error.message);
     }
   });
 }
@@ -898,7 +934,7 @@ async function analyzeNarrationScenes() {
   const button = $("#analyzeNarrationScenesButton");
   if (button && button.disabled) return;
   try {
-    const vo = getVoiceOverSource(), characterGuide = getCharacterGuide();
+    const vo = getVoiceOverSource(), characterGuide = String(window.__animacuanAppliedCharacterGuide || getCharacterGuide()).trim();
     if (!characterGuide) throw new Error("DETAIL KARAKTER masih kosong. Lengkapi tahap Karakter terlebih dahulu.");
     if (button) { button.disabled = true; button.dataset.originalText = button.textContent; button.textContent = "MENGANALISIS VO..."; }
     const targetWords = Math.max(5, Math.round(135 * (Number($("#sceneTargetSeconds")?.value) || 8) / 60));
@@ -1037,6 +1073,7 @@ function selectedStoryboardVisualStyle() {
 
 function initializeStoryboard() {
   storyboardInitializeMasterPrompt();
+  storyboardInitializeCharacterApply();
   // Tangkap klik tombol episode pada level document (capture), sehingga tidak
   // bergantung pada elemen #sceneResults yang dapat dirender ulang.
   if (document.documentElement.dataset.episodeGenerateCaptureBound !== "true") {

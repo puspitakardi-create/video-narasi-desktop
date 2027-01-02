@@ -1,0 +1,19 @@
+name: Validate save-resume and apply-buttons patch
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [patch/manual-save-resume-apply-buttons-v1]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check extension/project-manager.js
+      - run: node --check extension/storyboard.js
+      - run: node --check extension/sidepanel.js
+      - run: test -f extension/sidepanel.html
+      - run: test -f PATCH-SAVE-RESUME-APPLY.ps1

@@ -543,6 +543,10 @@ Kamu tetap bisa mengedit naskah sebelum menghasilkan audio."
           <textarea id="characterGuide" rows="6" maxlength="30000" placeholder="Detail karakter akan ditampilkan di sini.
 
 Pilih gaya visual terlebih dahulu, lalu susun detail karakter yang akan menjadi acuan tetap untuk semua scene."></textarea>
+          <div class="character-action-row">
+            <button id="applyCharacterGuideButton" class="primary" type="button">TERAPKAN DETAIL KARAKTER</button>
+          </div>
+          <p class="hint">Tekan TERAPKAN setelah selesai mengedit agar acuan karakter digunakan untuk penyusunan storyboard berikutnya.</p>
           <p class="hint">Detail identitas, bentuk, pakaian, warna, dan ciri khas karakter dikunci sebagai referensi untuk seluruh scene. Hanya pose, ekspresi, gestur, aktivitas, kamera, pencahayaan, dan latar yang boleh berubah.</p>
           <p id="storyBibleStatus" class="hint" aria-live="polite"></p>
           </div>
@@ -571,7 +575,10 @@ Pilih gaya visual terlebih dahulu, lalu susun detail karakter yang akan menjadi 
         <section class="storyboard-master-prompt-card" aria-labelledby="storyboardMasterPromptLabel">
           <label id="storyboardMasterPromptLabel" for="storyboardMasterPrompt">MASTER PROMPT CERITA / VISUAL</label>
           <textarea id="storyboardMasterPrompt" rows="7" maxlength="30000" placeholder="Tempel master prompt dari cerita yang sudah kamu buat sebelumnya di luar VND. Prompt ini akan menjadi arahan tambahan untuk semua gambar scene yang di-generate otomatis."></textarea>
-          <p class="hint">Prompt ini diterapkan ke seluruh scene dalam proses Generate maupun Generate Otomatis. Isi tersimpan otomatis di komputer ini dan bisa kamu ubah kapan saja.</p>
+          <div class="api-actions">
+            <button id="applyStoryboardMasterPromptButton" class="primary" type="button">TERAPKAN MASTER PROMPT</button>
+          </div>
+          <p class="hint">Tekan TERAPKAN setelah mengedit. Master Prompt akan digunakan pada Generate dan Generate Otomatis, serta ikut tersimpan dalam project.</p>
         </section>
         <div class="storyboard-controls">
           <div>
