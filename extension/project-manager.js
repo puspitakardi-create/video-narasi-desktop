@@ -869,9 +869,15 @@
       if (!restoring) scheduleSave();
     });
     const pending=localStorage.getItem(OPEN_AFTER_RELOAD_KEY);
-    if(pending){
+    const lastActive=localStorage.getItem(ACTIVE_KEY);
+    const resumeId=pending || lastActive;
+    if(resumeId){
       localStorage.removeItem(OPEN_AFTER_RELOAD_KEY);
-      await openProject(pending);
+      await openProject(resumeId);
+      if(!activeProject) {
+        localStorage.removeItem(ACTIVE_KEY);
+        showHome();
+      }
     }else{
       showHome();
     }
