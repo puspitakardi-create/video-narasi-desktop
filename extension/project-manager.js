@@ -108,10 +108,20 @@
   }
 
   function showStatus(message, isError = false) {
-    const el = $pm('#pmHomeStatus') || $pm('#pmSaveState');
+    // Saat workspace terbuka, tampilkan error di status bar yang terlihat,
+    // bukan di status Beranda yang sedang hidden.
+    const workspace = $pm('#workspaceMain');
+    const workspaceVisible = Boolean(workspace && !workspace.hidden && activeProject);
+    const el = workspaceVisible
+      ? ($pm('#pmSaveState') || $pm('#pmHomeStatus'))
+      : ($pm('#pmHomeStatus') || $pm('#pmSaveState'));
     if (el) {
       el.textContent = message;
+      el.title = isError ? String(message) : '';
       el.style.color = isError ? '#ffb0b0' : '#a9c5e4';
+      el.style.whiteSpace = 'normal';
+      el.style.maxWidth = workspaceVisible ? 'min(70vw, 520px)' : '';
+      el.style.overflowWrap = 'anywhere';
     }
   }
 
